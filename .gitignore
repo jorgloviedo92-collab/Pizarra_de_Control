@@ -1,0 +1,4 @@
+# Nunca subas archivos con claves o datos privados
+*.env
+*.secret
+clave*.txt
