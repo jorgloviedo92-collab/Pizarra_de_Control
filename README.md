@@ -6,7 +6,7 @@ tiempo casi real con Google Sheets.
 
 | Archivo | Para qué sirve |
 |---|---|
-| `Code.gs` | Servidor en Google Apps Script (base de datos en Google Sheets) |
+| `Code.gs` | Servidor en Google Apps Script. **No está en este repositorio**: se guarda solo en tu computadora y en Apps Script |
 | `Index.html` | La pizarra (se pega también en Apps Script como archivo `Index`) |
 | `docs/` | La **app instalable (PWA)** que publica GitHub Pages |
 | `actualizar_app.ps1` | Copia `Index.html` a `docs/` antes de subir cambios |
@@ -19,8 +19,7 @@ tiempo casi real con Google Sheets.
 3. Implementar → Gestionar implementaciones → ✏️ → **Nueva versión** → Implementar.
 4. Copia la URL que termina en `/exec`.
 
-> ⚠️ **Nunca subas a GitHub el `Code.gs` con la CLAVE escrita.** En este repositorio
-> `Code.gs` debe quedar con `var CLAVE = '';`. La clave real solo vive en Apps Script.
+> ⚠️ `Code.gs` está excluido de GitHub (`.gitignore`). La CLAVE real solo vive en Apps Script.
 
 ## 2. Publicar la app en GitHub Pages
 

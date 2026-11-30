@@ -2,3 +2,6 @@
 *.env
 *.secret
 clave*.txt
+
+# Servidor de Apps Script: no se publica en GitHub (se pega directamente en Apps Script)
+Code.gs
