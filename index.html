@@ -2691,7 +2691,7 @@
                         <div class="menu-sep"></div>
                         <button id="btnBackupJSON" type="button" class="menu-item" role="menuitem">Descargar respaldo (JSON)</button>
                         <button id="btnImportJSON" type="button" class="menu-item" role="menuitem">Importar respaldo…</button>
-                        <div class="menu-version" title="Si no ves esta versión, publica una nueva versión en Apps Script">Versión 2026.11.29-b</div>
+                        <div class="menu-version" title="Si no ves esta versión, publica una nueva versión en Apps Script">Versión 2026.12.01-a</div>
                     </div>
                     <input id="importFileInput" type="file" accept=".json,application/json" hidden>
                 </div>
@@ -3759,6 +3759,7 @@
 
             function saveHiddenTypes() {
                 safeSet(STORAGE_KEY_TYPES_HIDDEN, JSON.stringify(hiddenBaseTypes));
+                scheduleConfigPush();
             }
 
             function loadCustomTypes() {
@@ -3789,6 +3790,7 @@
 
             function saveCustomTypes() {
                 safeSet(STORAGE_KEY_TYPES, JSON.stringify(customTypes));
+                scheduleConfigPush();
             }
 
             function hasOwn(obj, key) {
@@ -3902,6 +3904,7 @@
                 frentesOrder = list.slice();
                 safeSet(STORAGE_KEY_FRENTES_ORDER, JSON.stringify(frentesOrder));
                 rebuildFrentes();
+                scheduleConfigPush();
             }
 
             function moveFrente(name, dir) {
@@ -3958,6 +3961,7 @@
 
             function saveCustomFrentes() {
                 safeSet(STORAGE_KEY_FRENTES, JSON.stringify(customFrentes));
+                scheduleConfigPush();
             }
 
             function registerFrente(name, persist) {
@@ -3969,6 +3973,7 @@
                     hiddenBaseFrentes.splice(hb, 1);
                     safeSet(STORAGE_KEY_FRENTES_HIDDEN, JSON.stringify(hiddenBaseFrentes));
                     rebuildFrentes();
+                    scheduleConfigPush();
                     return true;
                 }
                 if (customFrentes.length >= LIMITS.frentesExtra) return false;
@@ -3983,6 +3988,7 @@
                     if (hiddenBaseFrentes.indexOf(name) === -1) hiddenBaseFrentes.push(name);
                     safeSet(STORAGE_KEY_FRENTES_HIDDEN, JSON.stringify(hiddenBaseFrentes));
                     rebuildFrentes();
+                    scheduleConfigPush();
                     return true;
                 }
                 var i = customFrentes.indexOf(name);
@@ -7933,6 +7939,74 @@
                 });
             }
 
+            /* -----------------------------------------------------------------
+               FRENTES Y TIPOS COMPARTIDOS (Google Sheets)
+               Al agregar, eliminar u ordenar frentes o tipos, la lista se envía a la
+               hoja; los demás dispositivos la reciben con la sincronización en vivo.
+               ----------------------------------------------------------------- */
+            var configApplying = false;   // true mientras se aplica la lista recibida (no se reenvía)
+            var configDirty = false;      // hay cambios locales sin enviar
+            var configTimer = null;
+
+            function currentConfig() {
+                return {
+                    frentes: { custom: customFrentes.slice(), hidden: hiddenBaseFrentes.slice(), order: frentesOrder.slice() },
+                    tipos: {
+                        custom: customTypes.map(function (t) { return { name: t.name, color: t.color }; }),
+                        hidden: hiddenBaseTypes.slice()
+                    }
+                };
+            }
+
+            function scheduleConfigPush() {
+                if (configApplying) return;
+                configDirty = true;
+                if (!sync.url) return;
+                clearTimeout(configTimer);
+                configTimer = setTimeout(pushConfig, 400);
+            }
+
+            function pushConfig() {
+                if (!sync.url || !configDirty) return Promise.resolve();
+                var cfg = currentConfig();
+                var p = IN_GAS ? gasCall('apiSaveConfig', cfg) : apiPost({ action: 'config', config: cfg });
+                return p.then(function () {
+                    configDirty = false;
+                }).catch(function () {
+                    // sin conexión: se reintenta en la siguiente revisión
+                });
+            }
+
+            function applyRemoteConfig(cfg) {
+                if (!cfg || typeof cfg !== 'object') {
+                    // La hoja todavía no tiene lista: se comparte la de este dispositivo
+                    if (customFrentes.length || hiddenBaseFrentes.length || frentesOrder.length || customTypes.length || hiddenBaseTypes.length) {
+                        configDirty = true;
+                        pushConfig();
+                    }
+                    return;
+                }
+                if (configDirty) { pushConfig(); return; }   // primero se envía lo que cambió aquí
+                if (JSON.stringify(cfg) === JSON.stringify(currentConfig())) return;
+                var fr = cfg.frentes || {}, ti = cfg.tipos || {};
+                var arr = function (x) { return Array.isArray(x) ? x : []; };
+                configApplying = true;
+                try {
+                    safeSet(STORAGE_KEY_FRENTES, JSON.stringify(arr(fr.custom).filter(function (n) { return typeof n === 'string'; })));
+                    safeSet(STORAGE_KEY_FRENTES_HIDDEN, JSON.stringify(arr(fr.hidden).filter(function (n) { return typeof n === 'string'; })));
+                    safeSet(STORAGE_KEY_FRENTES_ORDER, JSON.stringify(arr(fr.order).filter(function (n) { return typeof n === 'string'; })));
+                    safeSet(STORAGE_KEY_TYPES, JSON.stringify(arr(ti.custom).filter(function (t) { return t && typeof t.name === 'string'; })));
+                    safeSet(STORAGE_KEY_TYPES_HIDDEN, JSON.stringify(arr(ti.hidden).filter(function (n) { return typeof n === 'string'; })));
+                    resetCustomTypes();
+                    loadCustomTypes();
+                    loadCustomFrentes();   // valida cada nombre al cargarlo
+                } finally {
+                    configApplying = false;
+                }
+                if (isModalOpen('frentesModal')) renderFrentesModal();
+                if (isModalOpen('typesModal')) renderTypesModal();
+            }
+
             // Trae los equipos desde la hoja (la hoja es la fuente principal)
             function pullFromSheet(opts) {
                 opts = opts || {};
@@ -7950,6 +8024,7 @@
                     sync.pulling = false;
                     if (sync.queue.length || state.draggedId) return; // llegó un cambio local mientras tanto
                     if (res.v !== undefined) sync.version = String(res.v);
+                    if (res.hasOwnProperty('config')) applyRemoteConfig(res.config);
                     state.equipment = normalizeEquipment(res.equipment || []);
                     state.sheetStats = res.stats || {};
                     saveState();
@@ -7968,6 +8043,7 @@
             function checkRemoteVersion() {
                 if (!sync.url || sync.checking || sync.pulling || document.visibilityState !== 'visible') return;
                 if (sync.queue.length) { flushSync(); return; }
+                if (configDirty) pushConfig();
                 sync.checking = true;
                 apiGet({ action: 'version' }).then(function (res) {
                     sync.checking = false;
