@@ -1032,6 +1032,14 @@
             word-break: break-word;
         }
 
+        /* Iconos por tipo de vehículo (ver TIPO_ICONOS) */
+        .tico { width: 17px; height: 17px; flex: none; display: block; }
+        .magnet-top { display: flex; align-items: center; gap: 4px; min-width: 0; }
+        .legend-btn .tico, .type-pill .tico { width: 16px; height: 16px; }
+        .type-group-label .tico { width: 15px; height: 15px; }
+        body.compact .magnet-top .tico { width: 14px; height: 14px; }
+        body.compact .magnet-top { gap: 3px; }
+
         /* Operador asignado (viene del sistema de Asignación) */
         .assign-box { background: var(--surface-soft); border: 1px solid var(--border-light); border-radius: 10px; padding: 9px 11px; margin-bottom: 10px; }
         .assign-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -2436,7 +2444,7 @@
         .boards-layout.v2 .board-empty { min-height: 72px; padding: 10px; }
 
         /* Fichas: código grande + tiempo en la pizarra */
-        .boards-layout.v2 .magnets-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+        .boards-layout.v2 .magnets-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
         .boards-layout.v2 .code-magnet {
             height: auto; min-height: 40px;
             padding: 5px 6px 5px 11px;
@@ -2453,7 +2461,7 @@
             box-shadow: 0 0 0 1px rgba(127, 29, 29, 0.35);
         }
         .magnet-age ~ .magnet-multi { right: 14px; }
-        body.compact .boards-layout.v2 .magnets-grid { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 4px; }
+        body.compact .boards-layout.v2 .magnets-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 4px; }
         body.compact .boards-layout.v2 .code-magnet { min-height: 28px; padding: 0 5px 0 10px; flex-direction: row; align-items: center; justify-content: center; }
         body.compact .boards-layout.v2 .magnet-time { display: none; }
 
@@ -4606,7 +4614,7 @@
                             btn.style.color = cfg.softText;
                         }
 
-                        btn.innerHTML =
+                        btn.innerHTML = typeIconSvg(typeName) +
                             '<span>' + escapeHTML(typeName) + ' (' + count + ')</span>';
 
                         btn.addEventListener('click', function () {
@@ -5189,7 +5197,7 @@
 
                 btn.innerHTML =
                     '<span class="magnet-stripe"' + (typeCfg.magClass ? '' : ' style="background:' + typeCfg.color + ';"') + '></span>' +
-                    '<span class="magnet-code">' + escapeHTML(item.code) + '</span>' +
+                    '<span class="magnet-top">' + typeIconSvg(item.type) + '<span class="magnet-code">' + escapeHTML(item.code) + '</span></span>' +
                     '<span class="magnet-time" aria-hidden="true">' + escapeHTML(shortDuration(minutesSince(item.boardSince))) + '</span>' +
                     (overdue ? '<span class="magnet-age" aria-hidden="true"></span>' : '') +
                     (item.damages && item.damages.length ? '<span class="magnet-multi" aria-hidden="true">' + (item.damages.length + 1) + '</span>' : '') +
@@ -5547,6 +5555,7 @@
                             wrap.className = 'type-group';
                             wrap.innerHTML =
                                 '<div class="type-group-label" style="' + tColor + '">' +
+                                    (byFrente ? '' : typeIconSvg(order[o])) +
                                     escapeHTML(order[o]) + ' · ' + list.length +
                                 '</div>';
                             var gGrid = document.createElement('div');
@@ -5802,6 +5811,70 @@
             }
 
             /* -----------------------------------------------------------------
+               ICONOS POR TIPO DE VEHÍCULO
+               Siluetas de perfil dibujadas a mano (viewBox 24x24, color = el del texto de la ficha).
+               El icono se elige por el NOMBRE del tipo, así que también sirve para los tipos que se
+               creen después (p. ej. "Excavadora"). Un tipo sin icono propio usa el genérico.
+               ----------------------------------------------------------------- */
+            var TICO_BORDE = ' stroke="#fff" stroke-width=".9"';
+            function icoRueda(cx, cy, r, h) {
+                return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"' + TICO_BORDE + '/><circle cx="' + cx + '" cy="' + cy + '" r="' + h + '" fill="#fff"/>';
+            }
+            function icoVentana(x, y, w, h) {
+                return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx=".6" fill="#fff"/>';
+            }
+            var TICO_BRAZO = ' fill="none" stroke="currentColor" stroke-linecap="round"';
+            var TIPO_ICONOS = {
+                tractor: '<rect x="5" y="3.5" width="7.5" height="8.5" rx="1.2"/>' + icoVentana(6.6, 5, 4.3, 3.8) +
+                    '<rect x="12" y="9" width="9.5" height="6" rx="1.2"/><rect x="18.6" y="4.8" width="1.7" height="5"/>' +
+                    icoRueda(7.4, 15.4, 5, 1.8) + icoRueda(19.2, 17.6, 2.7, 1),
+                cosechadora: '<path d="M7.2 11L2.8 4.4"' + TICO_BRAZO + ' stroke-width="3"/><rect x="5" y="10" width="14.5" height="6.5" rx="1.2"/>' +
+                    '<rect x="13.5" y="4.5" width="6.5" height="6.5" rx="1.2"/>' + icoVentana(15, 6, 3.6, 3.2) +
+                    '<path d="M19 12.5L23.2 17H19z"/>' + icoRueda(16.8, 18, 3.1, 1.1) + icoRueda(7.6, 18.3, 2.5, 0.9),
+                cabezal: '<rect x="13.2" y="3.8" width="1.1" height="7.5"/><path d="M14.8 5.5h4.2l3.4 5v6.2h-7.6z"/><path d="M16.4 7.2h2.2l1.9 3h-4.1z" fill="#fff"/>' +
+                    '<rect x="1.8" y="12.4" width="14" height="3.6" rx=".8"/><rect x="2.6" y="10.6" width="8.6" height="1.8" rx=".6"/>' +
+                    icoRueda(5.2, 17.6, 2.7, 1) + icoRueda(10.6, 17.6, 2.7, 1) + icoRueda(19.2, 17.6, 2.7, 1),
+                telehandler: '<path d="M8.5 10.5L20.5 4"' + TICO_BRAZO + ' stroke-width="2.8" stroke-linecap="butt"/><path d="M21 2.8v6.4h2.4"' + TICO_BRAZO + ' stroke-width="1.7" stroke-linecap="butt"/>' +
+                    '<rect x="2.5" y="11" width="17" height="5.5" rx="1.4"/><rect x="3.6" y="5.8" width="6.4" height="6" rx="1.2"/>' + icoVentana(5, 7.2, 3.6, 3) +
+                    icoRueda(7.2, 17.6, 2.9, 1) + icoRueda(16, 17.6, 2.9, 1),
+                alzadora: '<path d="M7.5 10L17 4.2"' + TICO_BRAZO + ' stroke-width="2.6" stroke-linecap="butt"/><path d="M17 4.2L19.2 9"' + TICO_BRAZO + ' stroke-width="2.2" stroke-linecap="butt"/>' +
+                    '<path d="M19.2 9L16.6 15M19.2 9L22.2 14.6"' + TICO_BRAZO + ' stroke-width="1.9"/>' +
+                    '<rect x="2.5" y="11.5" width="12" height="5" rx="1.3"/><rect x="3.4" y="6.2" width="6" height="5.8" rx="1.2"/>' + icoVentana(4.7, 7.6, 3.4, 2.9) +
+                    icoRueda(6, 17.8, 2.7, 1) + icoRueda(11.5, 17.8, 2.7, 1),
+                cargador: '<path d="M12.5 11.4L19 12.6"' + TICO_BRAZO + ' stroke-width="2.6" stroke-linecap="butt"/><path d="M18.2 9.6h4.9l-1.6 6.6h-4.7z"/>' +
+                    '<rect x="1.8" y="9.5" width="9.5" height="7" rx="1.3"/><rect x="8.6" y="4.6" width="6.4" height="7.4" rx="1.2"/>' + icoVentana(10, 6, 3.6, 3.4) +
+                    icoRueda(6.4, 17.4, 3.1, 1.1) + icoRueda(13.6, 17.4, 3.1, 1.1),
+                excavadora: '<path d="M10.8 10.8L16.6 4.4"' + TICO_BRAZO + ' stroke-width="2.6" stroke-linecap="butt"/><path d="M16.6 4.4L21 12.2"' + TICO_BRAZO + ' stroke-width="2.2" stroke-linecap="butt"/>' +
+                    '<path d="M19.4 11.6l4 1.8-2 3.4z"/><rect x="3.6" y="8.8" width="8.8" height="7" rx="1.3"/>' + icoVentana(5, 10.2, 4.2, 3.3) +
+                    '<rect x="2" y="16.6" width="15" height="4.2" rx="2.1"/><circle cx="5" cy="18.7" r="1" fill="#fff"/><circle cx="9.5" cy="18.7" r=".8" fill="#fff"/><circle cx="14" cy="18.7" r="1" fill="#fff"/>',
+                motonivelador: '<rect x="1.8" y="11" width="20" height="2.4" rx=".8"/><rect x="3" y="5.8" width="7" height="5.8" rx="1.2"/>' + icoVentana(4.4, 7.1, 4.2, 3) +
+                    '<rect x="10" y="8.2" width="5" height="3.6" rx=".8"/><rect x="19.6" y="13" width="1.6" height="2.6"/><rect x="13.6" y="13" width="1.4" height="3"/>' +
+                    '<path d="M12.2 15.6h5.6l-.8 3.8h-4z"/>' + icoRueda(4.4, 17.8, 2.3, 0.8) + icoRueda(9, 17.8, 2.3, 0.8) + icoRueda(20.4, 17.8, 2.4, 0.9),
+                generico: '<path d="M2.5 8h11v8.5h-11z"/><path d="M14.5 10.5h4l3 3.5v2.5h-7z"/>' + icoRueda(7, 17.6, 2.6, 1) + icoRueda(18, 17.6, 2.6, 1)
+            };
+
+            // Qué icono le toca a un tipo, según su nombre (sin mayúsculas ni tildes)
+            function tipoIconoClave(nombre) {
+                var n = String(nombre || '').toLowerCase();
+                try { n = n.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) {}
+                if (n.indexOf('motonivelador') !== -1 || n.indexOf('niveladora') !== -1) return 'motonivelador';
+                if (n.indexOf('telehandler') !== -1 || n.indexOf('telehadler') !== -1 || n.indexOf('manipulador') !== -1) return 'telehandler';
+                if (n.indexOf('excavador') !== -1 || n.indexOf('retro') !== -1) return 'excavadora';
+                if (n.indexOf('cargador') !== -1) return 'cargador';
+                if (n.indexOf('alzador') !== -1) return 'alzadora';
+                if (n.indexOf('cosechador') !== -1) return 'cosechadora';
+                if (n.indexOf('cabezal') !== -1) return 'cabezal';
+                if (n.indexOf('tractor') !== -1) return 'tractor';
+                return 'generico';
+            }
+
+            // Icono del tipo como <svg> (solo texto fijo del código: nunca incluye datos del usuario)
+            function typeIconSvg(nombre) {
+                return '<svg class="tico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">' +
+                       TIPO_ICONOS[tipoIconoClave(nombre)] + '</svg>';
+            }
+
+            /* -----------------------------------------------------------------
                OPERADOR ASIGNADO — viene del sistema de Asignación
                La Asignación calcula quién le toca cada equipo (día/noche, descansos y relevos)
                y lo envía a la hoja; aquí solo se lee y se muestra según la hora de Nicaragua.
@@ -5979,7 +6052,7 @@
                 document.getElementById('detailCode').textContent = item.code;
 
                 var badge = document.getElementById('detailTypeBadge');
-                badge.textContent = item.type;
+                badge.innerHTML = typeIconSvg(item.type) + '<span>' + escapeHTML(item.type) + '</span>';
                 badge.style.background = typeCfg.softBg;
                 badge.style.color = typeCfg.softText;
                 badge.style.borderColor = typeCfg.softBorder;
