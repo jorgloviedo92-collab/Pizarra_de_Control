@@ -2444,7 +2444,7 @@
         .boards-layout.v2 .board-empty { min-height: 72px; padding: 10px; }
 
         /* Fichas: código grande + tiempo en la pizarra */
-        .boards-layout.v2 .magnets-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+        .boards-layout.v2 .magnets-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
         .boards-layout.v2 .code-magnet {
             height: auto; min-height: 40px;
             padding: 5px 6px 5px 11px;
@@ -2464,6 +2464,16 @@
         body.compact .boards-layout.v2 .magnets-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 4px; }
         body.compact .boards-layout.v2 .code-magnet { min-height: 28px; padding: 0 5px 0 10px; flex-direction: row; align-items: center; justify-content: center; }
         body.compact .boards-layout.v2 .magnet-time { display: none; }
+
+        /* Fichas: solo icono del tipo + código, en una fila */
+        .boards-layout.v2 .code-magnet { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 40px; padding: 4px 6px 4px 9px; }
+        .boards-layout.v2 .magnet-top { gap: 6px; }
+        .boards-layout.v2 .magnet-top .tico { width: 26px; height: 26px; }
+        .boards-layout.v2 .magnet-code { font-size: 0.95rem; }
+        body.compact .boards-layout.v2 .code-magnet { min-height: 30px; padding: 2px 5px 2px 8px; }
+        body.compact .boards-layout.v2 .magnet-top { gap: 4px; }
+        body.compact .boards-layout.v2 .magnet-top .tico { width: 19px; height: 19px; }
+        body.compact .boards-layout.v2 .magnet-code { font-size: 0.8rem; }
 
         @media (max-width: 1100px) {
             .boards-layout.v2 .boards-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'izq der' 'medio medio'; }
@@ -5198,7 +5208,6 @@
                 btn.innerHTML =
                     '<span class="magnet-stripe"' + (typeCfg.magClass ? '' : ' style="background:' + typeCfg.color + ';"') + '></span>' +
                     '<span class="magnet-top">' + typeIconSvg(item.type) + '<span class="magnet-code">' + escapeHTML(item.code) + '</span></span>' +
-                    '<span class="magnet-time" aria-hidden="true">' + escapeHTML(shortDuration(minutesSince(item.boardSince))) + '</span>' +
                     (overdue ? '<span class="magnet-age" aria-hidden="true"></span>' : '') +
                     (item.damages && item.damages.length ? '<span class="magnet-multi" aria-hidden="true">' + (item.damages.length + 1) + '</span>' : '') +
                     (item.repair ? '<span class="magnet-repair' + (/^ponchado/i.test(item.repair.kind || '') ? ' is-tire' : '') + '" aria-hidden="true">' + faultIcon(item.repair.kind) + '</span>' : '');
