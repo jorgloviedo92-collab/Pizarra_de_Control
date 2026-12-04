@@ -2723,6 +2723,46 @@
         .boards-layout.v2 .board-subtitle { font-size: 0.64rem !important; }
         .boards-layout.v2 .board-surface { padding: 8px !important; min-height: 60px !important; }
         .boards-layout.v2 .board-empty { min-height: 40px !important; padding: 6px !important; font-size: 0.72rem !important; }
+        /* =====================================================================
+           FICHAS CON EL SISTEMA DE ICONOGRAFÍA: el icono cambia de color según el estado
+           Operativo = verde · Falla (mecánico) = rojo con llave · Ponchado = ámbar con llanta
+           ===================================================================== */
+        .boards-layout.v2 .code-magnet,
+        .boards-layout.v2 .code-magnet:not(.has-repair) {
+            background: #ffffff !important; border: 1px solid #dfe5ea !important; color: #0f172a !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+        }
+        .boards-layout.v2 .code-magnet:hover { border-color: #86d3a8 !important; box-shadow: 0 4px 10px -3px rgba(15, 23, 42, 0.16) !important; }
+        .boards-layout.v2 .code-magnet .magnet-stripe,
+        .boards-layout.v2 .code-magnet:not(.has-repair) .magnet-stripe { background: #10b981 !important; top: 7px !important; bottom: 7px !important; width: 4px !important; border-radius: 0 4px 4px 0; }
+        .boards-layout.v2 .code-magnet .tico { color: #047857; }
+        .boards-layout.v2 .code-magnet .magnet-code { color: #0f172a; }
+
+        .boards-layout.v2 .code-magnet.has-repair { background: #fef2f2 !important; border-color: #fca5a5 !important; box-shadow: 0 1px 2px rgba(220, 38, 38, 0.08) !important; }
+        .boards-layout.v2 .code-magnet.has-repair:hover { border-color: #f87171 !important; }
+        .boards-layout.v2 .code-magnet.has-repair .magnet-stripe { background: #dc2626 !important; }
+        .boards-layout.v2 .code-magnet.has-repair .tico { color: #dc2626; }
+        .boards-layout.v2 .code-magnet.has-repair .magnet-code { color: #450a0a; }
+
+        .boards-layout.v2 .code-magnet.has-repair.rep-tire { background: #fffbeb !important; border-color: #fcd34d !important; box-shadow: 0 1px 2px rgba(217, 119, 6, 0.08) !important; }
+        .boards-layout.v2 .code-magnet.has-repair.rep-tire:hover { border-color: #fbbf24 !important; }
+        .boards-layout.v2 .code-magnet.has-repair.rep-tire .magnet-stripe { background: #f59e0b !important; }
+        .boards-layout.v2 .code-magnet.has-repair.rep-tire .tico { color: #d97706; }
+        .boards-layout.v2 .code-magnet.has-repair.rep-tire .magnet-code { color: #451a03; }
+
+        .tico-wrap { position: relative; display: inline-flex; flex: none; }
+        .boards-layout.v2 .magnet-top .tico { width: 30px !important; height: 30px !important; }
+        body.compact .boards-layout.v2 .magnet-top .tico { width: 22px !important; height: 22px !important; }
+        .tico-badge {
+            position: absolute; top: -5px; right: -6px; width: 15px; height: 15px; padding: 2px; border-radius: 999px;
+            color: #ffffff; box-shadow: 0 0 0 2px #ffffff; display: flex; align-items: center; justify-content: center;
+        }
+        .tico-badge svg { width: 100%; height: 100%; display: block; }
+        .tico-badge.is-mech { background: #dc2626; }
+        .tico-badge.is-flat { background: #f59e0b; }
+        body.compact .tico-badge { width: 12px; height: 12px; padding: 1.5px; top: -4px; right: -5px; }
+        .legend-btn .tico, .type-pill .tico { width: 17px !important; height: 17px !important; }
+        .type-group-label .tico { width: 16px !important; height: 16px !important; }
     </style>
 </head>
 <body>
@@ -5249,10 +5289,10 @@
 
                 btn.innerHTML =
                     '<span class="magnet-stripe"' + (typeCfg.magClass ? '' : ' style="background:' + typeCfg.color + ';"') + '></span>' +
-                    '<span class="magnet-top">' + typeIconSvg(item.type) + '<span class="magnet-code">' + escapeHTML(item.code) + '</span></span>' +
+                    '<span class="magnet-top"><span class="tico-wrap">' + typeIconSvg(item.type) + estadoInsignia(item) + '</span><span class="magnet-code">' + escapeHTML(item.code) + '</span></span>' +
                     (overdue ? '<span class="magnet-age" aria-hidden="true"></span>' : '') +
                     (item.damages && item.damages.length ? '<span class="magnet-multi" aria-hidden="true">' + (item.damages.length + 1) + '</span>' : '') +
-                    (item.repair ? '<span class="magnet-repair' + (/^ponchado/i.test(item.repair.kind || '') ? ' is-tire' : '') + '" aria-hidden="true">' + faultIcon(item.repair.kind) + '</span>' : '');
+                    '';
 
                 if (IS_TOUCH) attachTouchDrag(btn, item);
 
@@ -5863,54 +5903,38 @@
 
             /* -----------------------------------------------------------------
                ICONOS POR TIPO DE VEHÍCULO
-               Siluetas de perfil dibujadas a mano (viewBox 24x24, color = el del texto de la ficha).
+               Sistema de iconografía de flota: iconos duotono 48x48; el color lo da el estado de la ficha.
                El icono se elige por el NOMBRE del tipo, así que también sirve para los tipos que se
                creen después (p. ej. "Excavadora"). Un tipo sin icono propio usa el genérico.
                ----------------------------------------------------------------- */
-            var TICO_BORDE = ' stroke="#fff" stroke-width=".9"';
-            function icoRueda(cx, cy, r, h) {
-                return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"' + TICO_BORDE + '/><circle cx="' + cx + '" cy="' + cy + '" r="' + h + '" fill="#fff"/>';
-            }
-            function icoVentana(x, y, w, h) {
-                return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx=".6" fill="#fff"/>';
-            }
-            var TICO_BRAZO = ' fill="none" stroke="currentColor" stroke-linecap="round"';
             var TIPO_ICONOS = {
-                tractor: '<rect x="5" y="3.5" width="7.5" height="8.5" rx="1.2"/>' + icoVentana(6.6, 5, 4.3, 3.8) +
-                    '<rect x="12" y="9" width="9.5" height="6" rx="1.2"/><rect x="18.6" y="4.8" width="1.7" height="5"/>' +
-                    icoRueda(7.4, 15.4, 5, 1.8) + icoRueda(19.2, 17.6, 2.7, 1),
-                cosechadora: '<path d="M7.2 11L2.8 4.4"' + TICO_BRAZO + ' stroke-width="3"/><rect x="5" y="10" width="14.5" height="6.5" rx="1.2"/>' +
-                    '<rect x="13.5" y="4.5" width="6.5" height="6.5" rx="1.2"/>' + icoVentana(15, 6, 3.6, 3.2) +
-                    '<path d="M19 12.5L23.2 17H19z"/>' + icoRueda(16.8, 18, 3.1, 1.1) + icoRueda(7.6, 18.3, 2.5, 0.9),
-                cabezal: '<rect x="13.2" y="3.8" width="1.1" height="7.5"/><path d="M14.8 5.5h4.2l3.4 5v6.2h-7.6z"/><path d="M16.4 7.2h2.2l1.9 3h-4.1z" fill="#fff"/>' +
-                    '<rect x="1.8" y="12.4" width="14" height="3.6" rx=".8"/><rect x="2.6" y="10.6" width="8.6" height="1.8" rx=".6"/>' +
-                    icoRueda(5.2, 17.6, 2.7, 1) + icoRueda(10.6, 17.6, 2.7, 1) + icoRueda(19.2, 17.6, 2.7, 1),
-                telehandler: '<path d="M8.5 10.5L20.5 4"' + TICO_BRAZO + ' stroke-width="2.8" stroke-linecap="butt"/><path d="M21 2.8v6.4h2.4"' + TICO_BRAZO + ' stroke-width="1.7" stroke-linecap="butt"/>' +
-                    '<rect x="2.5" y="11" width="17" height="5.5" rx="1.4"/><rect x="3.6" y="5.8" width="6.4" height="6" rx="1.2"/>' + icoVentana(5, 7.2, 3.6, 3) +
-                    icoRueda(7.2, 17.6, 2.9, 1) + icoRueda(16, 17.6, 2.9, 1),
-                alzadora: '<path d="M7.5 10L17 4.2"' + TICO_BRAZO + ' stroke-width="2.6" stroke-linecap="butt"/><path d="M17 4.2L19.2 9"' + TICO_BRAZO + ' stroke-width="2.2" stroke-linecap="butt"/>' +
-                    '<path d="M19.2 9L16.6 15M19.2 9L22.2 14.6"' + TICO_BRAZO + ' stroke-width="1.9"/>' +
-                    '<rect x="2.5" y="11.5" width="12" height="5" rx="1.3"/><rect x="3.4" y="6.2" width="6" height="5.8" rx="1.2"/>' + icoVentana(4.7, 7.6, 3.4, 2.9) +
-                    icoRueda(6, 17.8, 2.7, 1) + icoRueda(11.5, 17.8, 2.7, 1),
-                cargador: '<path d="M12.5 11.4L19 12.6"' + TICO_BRAZO + ' stroke-width="2.6" stroke-linecap="butt"/><path d="M18.2 9.6h4.9l-1.6 6.6h-4.7z"/>' +
-                    '<rect x="1.8" y="9.5" width="9.5" height="7" rx="1.3"/><rect x="8.6" y="4.6" width="6.4" height="7.4" rx="1.2"/>' + icoVentana(10, 6, 3.6, 3.4) +
-                    icoRueda(6.4, 17.4, 3.1, 1.1) + icoRueda(13.6, 17.4, 3.1, 1.1),
-                excavadora: '<path d="M10.8 10.8L16.6 4.4"' + TICO_BRAZO + ' stroke-width="2.6" stroke-linecap="butt"/><path d="M16.6 4.4L21 12.2"' + TICO_BRAZO + ' stroke-width="2.2" stroke-linecap="butt"/>' +
-                    '<path d="M19.4 11.6l4 1.8-2 3.4z"/><rect x="3.6" y="8.8" width="8.8" height="7" rx="1.3"/>' + icoVentana(5, 10.2, 4.2, 3.3) +
-                    '<rect x="2" y="16.6" width="15" height="4.2" rx="2.1"/><circle cx="5" cy="18.7" r="1" fill="#fff"/><circle cx="9.5" cy="18.7" r=".8" fill="#fff"/><circle cx="14" cy="18.7" r="1" fill="#fff"/>',
-                motonivelador: '<rect x="1.8" y="11" width="20" height="2.4" rx=".8"/><rect x="3" y="5.8" width="7" height="5.8" rx="1.2"/>' + icoVentana(4.4, 7.1, 4.2, 3) +
-                    '<rect x="10" y="8.2" width="5" height="3.6" rx=".8"/><rect x="19.6" y="13" width="1.6" height="2.6"/><rect x="13.6" y="13" width="1.4" height="3"/>' +
-                    '<path d="M12.2 15.6h5.6l-.8 3.8h-4z"/>' + icoRueda(4.4, 17.8, 2.3, 0.8) + icoRueda(9, 17.8, 2.3, 0.8) + icoRueda(20.4, 17.8, 2.4, 0.9),
-                generico: '<path d="M2.5 8h11v8.5h-11z"/><path d="M14.5 10.5h4l3 3.5v2.5h-7z"/>' + icoRueda(7, 17.6, 2.6, 1) + icoRueda(18, 17.6, 2.6, 1)
+                cosechadora: '<path d="M18 22L6.5 9.5L9.5 7L22 19.5" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 11H33.5L36 19H23V11Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M17 19H37V31H17V19Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M37 22L43.5 29.5V35.5H37" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M39.5 18L44.5 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="16" y="31.5" width="21" height="7" rx="3.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2.4"/><circle cx="20.5" cy="35" r="1.6" fill="currentColor"/><circle cx="26.5" cy="35" r="1.6" fill="currentColor"/><circle cx="32.5" cy="35" r="1.6" fill="currentColor"/>',
+                tractor: '<path d="M32 21V13L34.5 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 11.5H23.5L26 21H12V11.5Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M10.5 11.5H24.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M23 21H37.5C38.9 21 40 22.1 40 23.5V30.5H23V21Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M7.5 26C9.5 23 12.2 21.5 15.5 21.5C19.5 21.5 22.8 24 23.8 27.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="15" cy="33" r="8" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.5"/><circle cx="15" cy="33" r="3" fill="currentColor"/><circle cx="36" cy="35.5" r="5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="36" cy="35.5" r="1.8" fill="currentColor"/><path d="M23 34.5H31" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+                alzadora: '<path d="M18 22L27 10.5L36.5 14" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M36.5 14V18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M32.5 22.5C32.5 19.5 34.5 18 36.5 18C38.5 18 40.5 19.5 40.5 22.5C40.5 24.5 39 26 37.5 26.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M32.5 22.5C32.5 24.5 34 26 35.5 26.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M11 16H20V25H11V16Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 25H26.5V32.5H8.5V25Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><circle cx="13.5" cy="34.5" r="5.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="13.5" cy="34.5" r="2" fill="currentColor"/><circle cx="25.5" cy="36" r="4" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.3"/><circle cx="25.5" cy="36" r="1.4" fill="currentColor"/>',
+                cabezal: '<path d="M24 12V28" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M26 14H34.5C35.8 14 36.8 14.8 37.2 16L39 21.5H42C43.1 21.5 44 22.4 44 23.5V31.5H26V14Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M31 17H35.5L36.8 21.5H31V17Z" fill="currentColor" fill-opacity="0.28"/><path d="M6 31.5H26V28H6V31.5Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 28L13.5 25H19.5L21 28" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10.5" cy="35.5" r="4.3" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="10.5" cy="35.5" r="1.5" fill="currentColor"/><circle cx="20.5" cy="35.5" r="4.3" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="20.5" cy="35.5" r="1.5" fill="currentColor"/><circle cx="37.5" cy="35.5" r="4.3" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="37.5" cy="35.5" r="1.5" fill="currentColor"/>',
+                pipa: '<path d="M11.5 14H15.5M20.5 14H24.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="6" y="16.5" width="23.5" height="14" rx="6.5" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.3"/><path d="M13.5 16.8V30.2M22.5 16.8V30.2" stroke="currentColor" stroke-width="1.9" stroke-opacity="0.55"/><path d="M31.5 18.5H38.5C39.4 18.5 40.2 19 40.6 19.8L43 24.5V32.5H31.5V18.5Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M34.5 21.5H39.2L40.5 24.5H34.5V21.5Z" fill="currentColor" fill-opacity="0.3"/><path d="M7.5 32.5H43" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12.5" cy="36" r="4.2" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.3"/><circle cx="12.5" cy="36" r="1.4" fill="currentColor"/><circle cx="22.5" cy="36" r="4.2" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.3"/><circle cx="22.5" cy="36" r="1.4" fill="currentColor"/><circle cx="37" cy="36" r="4.2" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.3"/><circle cx="37" cy="36" r="1.4" fill="currentColor"/>',
+                telehandler: '<path d="M11 26L32 13.5" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/><path d="M27 16.5L36.5 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M36.5 9.5V19.5H43.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M36.5 16.5H42" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.7"/><path d="M17 18.5H26.5L28 26.5H17V18.5Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M7.5 26.5H30.5V33.5H7.5V26.5Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><circle cx="12.5" cy="35.5" r="5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="12.5" cy="35.5" r="1.8" fill="currentColor"/><circle cx="26.5" cy="35.5" r="5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="26.5" cy="35.5" r="1.8" fill="currentColor"/>',
+                grua: '<path d="M21 26L7.5 11.5L10.5 9L24.5 24.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 12V22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8.5 22C8.5 23.8 10.5 24.5 10.5 26C10.5 27.2 9.5 28 8.3 28C7.2 28 6.5 27.3 6.5 26.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="19" y="23.5" width="9.5" height="6.5" rx="1.5" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.2"/><path d="M13 30H42.5V34H13V30Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M32 20H39.5L42.5 26V30H32V20Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 34L11.5 39H15.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="36.5" r="3.8" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.3"/><circle cx="29.5" cy="36.5" r="3.8" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.3"/><circle cx="38.5" cy="36.5" r="3.8" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.3"/>',
+                cargador: '<path d="M12.5 13.5H22.5L24.5 22H12.5V13.5Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M7.5 22H26.5V31.5H9.5L7.5 27V22Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M23.5 22.5L31.5 18.5L35 28.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 27L33 24.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.75"/><path d="M35.5 24.5L43 34.5C43.5 35.2 43 36.2 42.1 36.2H35C34.2 36.2 33.6 35.6 33.6 34.8V25.8C33.6 24.8 34.8 24 35.5 24.5Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><circle cx="13" cy="35" r="5.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="13" cy="35" r="2" fill="currentColor"/><circle cx="27" cy="35" r="5.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="27" cy="35" r="2" fill="currentColor"/>',
+                retro: '<path d="M16 25.5L11.5 14L6.5 21.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 21.5L4.5 26.5C4.3 27.2 4.8 28 5.6 28H9.5L8.5 23.5" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M17.5 15.5H26L27.5 24H17.5V15.5Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M16.5 24H33.5V31.5H16.5V24Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M31.5 24.5L36.5 28.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M36.5 27.5L42.5 34.5C43 35.1 42.5 36 41.7 36H36.5V27.5Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="19.5" cy="34.5" r="5.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="19.5" cy="34.5" r="2" fill="currentColor"/><circle cx="31.5" cy="35.5" r="4.2" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.3"/><circle cx="31.5" cy="35.5" r="1.5" fill="currentColor"/>',
+                excavadora: '<path d="M21 24L30 10.5L40.5 19" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M40.5 19L44.3 27.2C44.6 28 44 28.8 43.2 28.8H37.6L38.6 22.5" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 15H19L21 24H10V15Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M7.5 24H27V31H7.5V24Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><rect x="5" y="32.5" width="26" height="8" rx="4" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2.4"/><circle cx="10" cy="36.5" r="1.6" fill="currentColor"/><circle cx="18" cy="36.5" r="1.6" fill="currentColor"/><circle cx="26" cy="36.5" r="1.6" fill="currentColor"/>',
+                motonivelador: '<path d="M6 14H15L16.5 22.5H6V14Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M4.5 22.5H20V30.5H4.5V22.5Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M20 25H39.5L42.5 31.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 25.5V33" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M22.5 33H34L32.5 37.5H24Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="8.5" cy="35.5" r="4.2" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="8.5" cy="35.5" r="1.5" fill="currentColor"/><circle cx="17" cy="35.5" r="4.2" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="17" cy="35.5" r="1.5" fill="currentColor"/><circle cx="41" cy="35.5" r="4.2" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="41" cy="35.5" r="1.5" fill="currentColor"/>',
+                generico: '<path d="M5 14H28V31H5V14Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M29 19H37.5C38.4 19 39.2 19.5 39.6 20.3L43 26V31H29V19Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M32 21.5H37L38.5 25H32V21.5Z" fill="currentColor" fill-opacity="0.3"/><path d="M5.5 32.5H43" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="36" r="4.2" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="36" r="1.5" fill="currentColor"/><circle cx="35" cy="36" r="4.2" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/><circle cx="35" cy="36" r="1.5" fill="currentColor"/>'
             };
+            // Insignias de estado (sistema de iconografía): llave = falla mecánica, llanta = ponchado
+            var TICO_LLAVE = '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>';
+            var TICO_LLANTA = '<path d="M12 4.5C7.6 4.5 4.2 7.8 4.2 12.2C4.2 14.5 5 16.5 6.4 17.8C5.2 18.2 4.3 18.8 4 19.5H20C19.7 18.8 18.8 18.2 17.6 17.8C19 16.5 19.8 14.5 19.8 12.2C19.8 7.8 16.4 4.5 12 4.5Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" stroke="currentColor" stroke-width="2"/><path d="M18.5 3.5L21 6M21 3.5L18.5 6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>';
 
             // Qué icono le toca a un tipo, según su nombre (sin mayúsculas ni tildes)
             function tipoIconoClave(nombre) {
                 var n = String(nombre || '').toLowerCase();
-                try { n = n.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) {}
+                try { n = n.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
                 if (n.indexOf('motonivelador') !== -1 || n.indexOf('niveladora') !== -1) return 'motonivelador';
                 if (n.indexOf('telehandler') !== -1 || n.indexOf('telehadler') !== -1 || n.indexOf('manipulador') !== -1) return 'telehandler';
-                if (n.indexOf('excavador') !== -1 || n.indexOf('retro') !== -1) return 'excavadora';
+                if (n.indexOf('excavador') !== -1) return 'excavadora';
+                if (n.indexOf('retro') !== -1) return 'retro';
+                if (n.indexOf('grua') !== -1) return 'grua';
+                if (n.indexOf('pipa') !== -1 || n.indexOf('pipita') !== -1 || n.indexOf('cisterna') !== -1) return 'pipa';
                 if (n.indexOf('cargador') !== -1) return 'cargador';
                 if (n.indexOf('alzador') !== -1) return 'alzadora';
                 if (n.indexOf('cosechador') !== -1) return 'cosechadora';
@@ -5919,10 +5943,19 @@
                 return 'generico';
             }
 
-            // Icono del tipo como <svg> (solo texto fijo del código: nunca incluye datos del usuario)
+            // Icono del tipo como <svg> (solo texto fijo del código: nunca incluye datos del usuario).
+            // El color lo pone el CSS según el estado de la ficha (verde, rojo o ámbar).
             function typeIconSvg(nombre) {
-                return '<svg class="tico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">' +
+                return '<svg class="tico" viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">' +
                        TIPO_ICONOS[tipoIconoClave(nombre)] + '</svg>';
+            }
+
+            // Insignia circular en la esquina del icono: solo si el equipo tiene una falla
+            function estadoInsignia(item) {
+                if (!item || !item.repair) return '';
+                var llanta = isTireFault(item.repair.kind);
+                return '<span class="tico-badge ' + (llanta ? 'is-flat' : 'is-mech') + '" aria-hidden="true">' +
+                       '<svg viewBox="0 0 24 24" fill="none" focusable="false">' + (llanta ? TICO_LLANTA : TICO_LLAVE) + '</svg></span>';
             }
 
             /* -----------------------------------------------------------------
