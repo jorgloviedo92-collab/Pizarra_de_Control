@@ -2251,7 +2251,7 @@
             gap: 3px;
             border-radius: 8px;
         }
-        .boards-layout.v2 .magnet-code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .boards-layout.v2 .magnet-code { white-space: nowrap; }   /* el código nunca se recorta */
         .boards-layout.v2 .magnet-time { line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: 0; }
         .magnet-multi {
             position: absolute; top: 3px; right: 3px;
@@ -2517,7 +2517,7 @@
             display: flex; align-items: center; justify-content: center;
         }
         .magnet-age svg { width: 100%; height: 100%; display: block; }
-        .magnet-age ~ .magnet-multi { right: 21px; }
+        
         .maint-age-hint .age-key { display: inline-flex; width: 14px; height: 14px; padding: 2px; border-radius: 999px; background: #1e293b; color: #fbbf24; }
         .maint-age-hint .age-key svg { width: 100%; height: 100%; }
 
@@ -2610,6 +2610,22 @@
         html.theme-dark .boards-layout.v2 .code-magnet.has-repair.rep-tire .magnet-code { color: #fef3c7; }
         html.theme-dark .tico-badge, html.theme-dark .magnet-age { box-shadow: 0 0 0 2px #1e293b; }
         html.theme-dark .magnet-age { background: #0f172a; }
+        /* =====================================================================
+           CÓDIGO SIEMPRE LEGIBLE: las insignias van a la izquierda (sobre el icono) y en
+           celulares el icono es más chico para que el código entre completo
+           ===================================================================== */
+        .boards-layout.v2 .magnet-age { top: 2px; left: 3px; right: auto; width: 14px; height: 14px; }
+        .boards-layout.v2 .magnet-multi { top: auto; bottom: 2px; left: 3px; right: auto; }
+        @media (max-width: 600px) {
+            .boards-layout.v2 .magnets-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 5px; }
+            .boards-layout.v2 .code-magnet { padding: 4px 4px 4px 8px; }
+            .boards-layout.v2 .magnet-top { gap: 4px; }
+            .boards-layout.v2 .magnet-top .tico { width: 22px !important; height: 22px !important; }
+            .boards-layout.v2 .magnet-code { font-size: 0.92rem; letter-spacing: 0; }
+            .boards-layout.v2 .code-magnet.code-long .magnet-top .tico { width: 18px !important; height: 18px !important; }
+            .boards-layout.v2 .code-magnet.code-long .magnet-code { font-size: 0.74rem; }
+            .tico-badge { width: 13px; height: 13px; top: -4px; right: -5px; }
+        }
     </style>
 </head>
 <body>
