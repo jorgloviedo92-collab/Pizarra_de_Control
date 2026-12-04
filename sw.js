@@ -6,7 +6,7 @@
  * - Nunca guarda ni intercepta los datos de Google Sheets (Apps Script) ni otras páginas:
  *   solo archivos de este mismo sitio.
  */
-var CACHE = 'flota-isa-202612032124';
+var CACHE = 'flota-isa-202612040929';
 var ARCHIVOS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png'];
