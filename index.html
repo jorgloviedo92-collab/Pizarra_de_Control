@@ -2952,10 +2952,6 @@
                     <div id="detailRepairBox"></div>
                 </div>
 
-                <div class="info-box">
-                    <div class="section-micro-label">Observaciones</div>
-                    <div id="detailNotesVal" class="info-box-val">Sin observaciones.</div>
-                </div>
 
                 <div class="info-box">
                     <div class="section-micro-label">Últimos movimientos de este equipo</div>
@@ -6043,14 +6039,18 @@
                     box.innerHTML = '<div class="assign-none" style="margin-top:0;">Este equipo no aparece en la Asignación.</div>';
                     return;
                 }
+                // Siguiente turno: de día viene la noche de la misma fecha; de noche viene el día SIGUIENTE
+                // (no el turno de día que ya terminó)
                 var otro = n.turno === 'd' ? 'n' : 'd';
+                var otraFecha = n.turno === 'd' ? n.fecha : isoMasDias(n.fecha, 1);
                 var nombreTurno = { d: 'día', n: 'noche' };
-                var otroRes = asigResumen(item.code, n.fecha, otro);
+                var otroRes = asigResumen(item.code, otraFecha, otro);
                 var h = '<div class="assign-head"><span class="section-micro-label">Le toca ahora</span>' +
                         '<span class="assign-turn t-' + n.turno + '">' + (n.turno === 'd' ? '☀ Turno de día' : '☾ Turno de noche') + '</span></div>' +
                         asigPersonasHtml(ahora, nombreTurno[n.turno]);
                 if (otroRes.estado === 'ok') {
-                    h += '<div class="assign-other"><b>Turno de ' + nombreTurno[otro] + ':</b> ' +
+                    h += '<div class="assign-other"><b>Próximo turno de ' + nombreTurno[otro] +
+                         ' (' + otraFecha.slice(8, 10) + '/' + otraFecha.slice(5, 7) + '):</b> ' +
                          (otroRes.gente.map(function (p) { return '<span class="assign-name">' + escapeHTML(p.nombre) + '</span>' + (p.relevo ? ' (relevo)' : ''); }).join(', ') ||
                           (otroRes.sinRelevo ? '<span class="assign-warn">sin relevo</span>' : 'sin operador asignado')) + '</div>';
                 }
@@ -6155,7 +6155,6 @@
                 locBadge.textContent = boardCfg.detailLabel;
                 locBadge.setAttribute('style', boardCfg.pillStyle);
 
-                document.getElementById('detailNotesVal').textContent = item.notes || 'Sin observaciones registradas.';
                 document.getElementById('detailUpdatedVal').textContent = formatTime(item.updatedAt);
                 document.getElementById('detailDamageCount').textContent = dmgs.length;
 
@@ -8362,6 +8361,7 @@
                     sync.checking = false;
                     var v = String(res.v);
                     if (sync.version === null || v !== sync.version) pullFromSheet({ silent: true });
+                    if (res.asigV !== undefined) revisarAsignacion(res.asigV);   // la Asignación cambió: se ve en segundos
                 }).catch(function () {
                     sync.checking = false; // sin conexión: se reintenta en el siguiente ciclo
                 });
