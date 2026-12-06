@@ -2626,6 +2626,18 @@
             .boards-layout.v2 .code-magnet.code-long .magnet-code { font-size: 0.74rem; }
             .tico-badge { width: 13px; height: 13px; top: -4px; right: -5px; }
         }
+    
+        /* Mejoras Senior v6: validación en vivo, accesibilidad y micro-interacciones */
+        .field-input.is-ok { border-color: #16a34a !important; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14) !important; }
+        .field-input.is-bad { border-color: #dc2626 !important; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14) !important; }
+        .code-live { font-size: 0.74rem; font-weight: 600; min-height: 1.2em; margin-top: 2px; }
+        .code-live.ok { color: #15803d; }
+        .code-live.bad { color: #b91c1c; }
+        .kbd-hint { display: inline-block; padding: 1px 5px; font-size: 0.66rem; font-family: var(--font-mono); border-radius: 4px; background: rgba(255,255,255,0.14); color: #cbd5e1; margin-left: 5px; vertical-align: 1px; }
+        .kpi-card { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+        .kpi-link:hover { box-shadow: 0 6px 18px -6px rgba(16, 26, 21, 0.18); }
+        .hist-search-wrap { position: relative; }
+        .hist-search-wrap .field-input { padding-right: 34px; }
     </style>
 </head>
 <body>
@@ -2898,7 +2910,7 @@
                         <div class="form-field">
                             <label for="eqCode">Código (3 a 6 caracteres) *</label>
                             <input id="eqCode" class="field-input input-code-alnum" type="text" maxlength="6" autocomplete="off" placeholder="Ej: PJA, DUA, W6A" required>
-                            <span class="field-hint">Letras A-Z y números 0-9 (3 a 6 caracteres)</span>
+                            <span id="eqCodeLive" class="code-live">Letras A-Z y números 0-9 (3 a 6 caracteres)</span>
                         </div>
 
                         <div class="form-field">
@@ -6083,8 +6095,8 @@
             }
             function saveBatchReason() {
                 var reason = cleanText(document.getElementById('batchReason').value, LIMITS.motivo, true);
-                if (reason.length < 3) {
-                    showFormError(document.getElementById('batchReasonError'), 'Escribe el motivo de la entrada (mínimo 3 caracteres).');
+                if (reason.length < 3 || !/[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ]{2,}/.test(reason)) {
+                    showFormError(document.getElementById('batchReasonError'), 'Escribe un motivo válido para la entrada (mínimo 3 caracteres reales).');
                     return;
                 }
                 var p = batchPending;
@@ -6745,10 +6757,10 @@
                     showFormError(err, 'Selecciona la severidad (Leve, Media o Alta).');
                     return;
                 }
-                if (reason.length < 3) {
+                if (reason.length < 3 || !/[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ]{2,}/.test(reason)) {
                     showFormError(err, repairEntryTo
-                        ? 'Escribe el motivo de la entrada a ' + repairEntryTo + ' (mínimo 3 caracteres).'
-                        : 'Describe el motivo del daño (mínimo 3 caracteres).');
+                        ? 'Escribe un motivo claro para la entrada a ' + repairEntryTo + ' (mínimo 3 caracteres reales).'
+                        : 'Describe el motivo del daño con texto válido (mínimo 3 caracteres reales).');
                     return;
                 }
 
@@ -6932,7 +6944,7 @@
                 }
 
                 document.getElementById('formModal').classList.add('open');
-                document.getElementById('eqCode').focus();
+                document.getElementById('eqCode').dispatchEvent(new Event('input')); document.getElementById('eqCode').focus();
             }
 
             function closeFormModal() {
@@ -9269,8 +9281,61 @@
                 });
 
                 // Modal de Formulario: transforma a mayúsculas y permite solo letras/números (3 a 6 caracteres)
-                document.getElementById('eqCode').addEventListener('input', function (e) {
-                    e.target.value = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, CODE_MAX);
+                function validateEqCodeLive() {
+                    var inp = document.getElementById('eqCode');
+                    var live = document.getElementById('eqCodeLive');
+                    var btn = document.getElementById('btnSaveEquipment');
+                    var id = document.getElementById('eqId').value.trim();
+                    var code = inp.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, CODE_MAX);
+                    if (inp.value !== code) inp.value = code;
+                    inp.classList.remove('is-ok', 'is-bad');
+                    if (!code) {
+                        live.className = 'code-live';
+                        live.textContent = 'Letras A-Z y números 0-9 (3 a 6 caracteres)';
+                        if (btn) btn.disabled = false;
+                        return;
+                    }
+                    if (!CODE_RE.test(code)) {
+                        inp.classList.add('is-bad');
+                        live.className = 'code-live bad';
+                        live.textContent = '✗ Debe tener entre ' + CODE_MIN + ' y ' + CODE_MAX + ' caracteres';
+                        if (btn) btn.disabled = true;
+                        return;
+                    }
+                    var dup = state.equipment.find(function (eq) { return eq.code.toUpperCase() === code && eq.id !== id; });
+                    if (dup) {
+                        inp.classList.add('is-bad');
+                        live.className = 'code-live bad';
+                        live.textContent = '✗ Ya existe en ' + dup.board + ' (' + dup.type + ')';
+                        if (btn) btn.disabled = true;
+                        return;
+                    }
+                    inp.classList.add('is-ok');
+                    live.className = 'code-live ok';
+                    live.textContent = '✓ Código disponible';
+                    if (btn) btn.disabled = false;
+                }
+                document.getElementById('eqCode').addEventListener('input', validateEqCodeLive);
+                // Atajos de teclado productivos (solo fuera de inputs y modales)
+                document.addEventListener('keydown', function (e) {
+                    if (e.ctrlKey || e.metaKey || e.altKey) return;
+                    var tag = document.activeElement && document.activeElement.tagName;
+                    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+                    if (document.querySelector('.modal-backdrop.open')) return;
+                    if (e.key === '/') {
+                        e.preventDefault();
+                        var si = document.getElementById('searchInput');
+                        if (si) { si.focus(); si.select(); }
+                    } else if (e.key.toLowerCase() === 'n') {
+                        e.preventDefault();
+                        openFormModal(null);
+                    } else if (e.key.toLowerCase() === 'h') {
+                        e.preventDefault();
+                        openHistoryModal();
+                    } else if (e.key.toLowerCase() === 'm') {
+                        e.preventDefault();
+                        toggleMultiSelect();
+                    }
                 });
                 document.getElementById('btnCloseForm').addEventListener('click', closeFormModal);
                 document.getElementById('btnCancelForm').addEventListener('click', closeFormModal);
