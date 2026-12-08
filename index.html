@@ -2649,6 +2649,137 @@
         body.piz-ro .code-magnet { cursor: pointer; }
         .btn-ed-lock { background: #fff !important; color: #116632 !important; border-color: #fff !important; font-weight: 700; }
         .btn-ed-lock.is-open { background: transparent !important; color: #86efac !important; border-color: #2c523c !important; }
+    
+        /* =====================================================================
+           PIZARRA DE NOTAS (debajo de las pizarras de mantenimiento)
+           ===================================================================== */
+        .notes-board {
+            margin-top: 2px;
+            --bc: #0f766e;
+            --bc-soft: #ecfdf5;
+        }
+        .notes-board .board-inner {
+            border-top: 4px solid #0f766e;
+        }
+        .notes-board .board-surface {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 54px !important;
+        }
+        .notes-composer {
+            display: none;
+            flex-direction: column;
+            gap: 7px;
+            background: #f7f9f8;
+            border: 1px solid #d3dbd6;
+            border-radius: 9px;
+            padding: 9px 10px;
+        }
+        .notes-composer.open { display: flex; }
+        .notes-composer textarea {
+            min-height: 62px;
+            font-size: 0.84rem;
+            padding: 7px 9px;
+        }
+        .notes-comp-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .notes-kinds { display: inline-flex; gap: 5px; flex-wrap: wrap; }
+        .nk-btn {
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+        }
+        .nk-btn.on[data-k="info"]      { background: #0f766e; border-color: #0f766e; color: #ffffff; }
+        .nk-btn.on[data-k="pendiente"] { background: #d97706; border-color: #d97706; color: #ffffff; }
+        .nk-btn.on[data-k="urgente"]   { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+        .notes-comp-acts { display: inline-flex; gap: 6px; }
+        .notes-comp-acts .btn { padding: 4px 10px; font-size: 0.76rem; }
+        .notes-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 7px;
+        }
+        .note-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #dbe4e0;
+            border-left: 4px solid #0f766e;
+            background: #f8fbfa;
+            transition: box-shadow 0.15s ease, opacity 0.15s ease;
+        }
+        .note-card:hover { box-shadow: 0 3px 10px -4px rgba(15, 23, 42, 0.16); }
+        .note-card.nk-pendiente { background: #fffbeb; border-color: #fde68a; border-left-color: #d97706; }
+        .note-card.nk-urgente   { background: #fef2f2; border-color: #fecaca; border-left-color: #dc2626; }
+        .note-card.is-done { opacity: 0.62; }
+        .note-card.is-done .note-text { text-decoration: line-through; }
+        .note-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .note-badge {
+            font-size: 0.62rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: #ccfbf1;
+            color: #115e59;
+        }
+        .note-card.nk-pendiente .note-badge { background: #fef3c7; color: #92400e; }
+        .note-card.nk-urgente .note-badge   { background: #fee2e2; color: #b91c1c; }
+        .note-card.is-done .note-badge      { background: #dcfce7; color: #166534; }
+        .note-acts { display: inline-flex; gap: 2px; }
+        .note-act {
+            width: 24px; height: 24px; border-radius: 6px;
+            font-size: 0.74rem; color: #64748b;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .note-act:hover { background: rgba(15, 23, 42, 0.08); color: #0f172a; }
+        .note-act.is-pin { color: #0f766e; background: rgba(15, 118, 110, 0.12); }
+        .note-act.is-del:hover { background: #fee2e2; color: #b91c1c; }
+        .note-text {
+            font-size: 0.82rem;
+            line-height: 1.4;
+            color: #0f172a;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-weight: 500;
+        }
+        .note-meta {
+            font-size: 0.67rem;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: auto;
+        }
+        body.piz-ro .notes-board .board-add, body.piz-ro .note-acts, body.piz-ro .notes-composer { display: none !important; }
+        html.theme-dark .notes-composer { background: #172033 !important; border-color: #334155 !important; }
+        html.theme-dark .nk-btn:not(.on) { background: #0f172a; border-color: #475569; color: #cbd5e1; }
+        html.theme-dark .note-card { background: #17262a !important; border-color: #2c4a4e !important; border-left-color: #14b8a6 !important; }
+        html.theme-dark .note-card.nk-pendiente { background: #2d2412 !important; border-color: #6b4f15 !important; border-left-color: #f59e0b !important; }
+        html.theme-dark .note-card.nk-urgente { background: #33191e !important; border-color: #7f1d1d !important; border-left-color: #ef4444 !important; }
+        html.theme-dark .note-text { color: #f1f5f9 !important; }
+        html.theme-dark .note-meta { color: #94a3b8 !important; }
+        html.theme-dark .note-act { color: #94a3b8; }
+        html.theme-dark .note-act:hover { background: rgba(255,255,255,0.1); color: #ffffff; }
     </style>
 </head>
 <body>
@@ -3552,6 +3683,7 @@
             var STORAGE_KEY_TYPES = 'pizarra_flota_v8_types';
             var STORAGE_KEY_TYPES_HIDDEN = 'pizarra_flota_v8_types_hidden';   // tipos base eliminados
             var STORAGE_KEY_PREFS = 'pizarra_flota_v8_prefs';
+            var STORAGE_KEY_NOTES = 'pizarra_flota_v8_notas';
 
             // Paleta para tipos de vehículo nuevos
             var TYPE_PALETTE = ['#16a34a', '#ea580c', '#4f46e5', '#0d9488', '#9333ea', '#ca8a04', '#e11d48', '#0284c7', '#65a30d', '#57534e', '#be185d', '#0f766e'];
@@ -4141,6 +4273,7 @@
                         BOARDS.forEach(function (b) {
                             if (hasOwn(p.collapsed, b.id) && p.collapsed[b.id] === true) prefs.collapsed[b.id] = true;
                         });
+                        if (hasOwn(p.collapsed, 'Notas') && p.collapsed['Notas'] === true) prefs.collapsed['Notas'] = true;
                     }
                 } catch (e) {}
             }
@@ -4206,6 +4339,7 @@
             var state = {
                 equipment: [],
                 history: [],
+                notes: [],
                 filters: {
                     search: '',
                     type: 'Todos',
@@ -4352,6 +4486,13 @@
                 } else {
                     state.history = (IN_GAS || IS_WEB_APP) ? [] : getSeedHistory();
                     safeSet(STORAGE_KEY_HIST, JSON.stringify(state.history));
+                }
+
+                var rawNotes = safeGet(STORAGE_KEY_NOTES);
+                if (rawNotes) {
+                    try { state.notes = normalizeNotes(JSON.parse(rawNotes)); } catch (e) { state.notes = []; }
+                } else {
+                    state.notes = [];
                 }
             }
 
@@ -5464,6 +5605,7 @@
                     return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
                 });
                 maintBoards.forEach(function (b) { sub.appendChild(makeBoardFrame(b)); });
+                maint.appendChild(makeNotesBoardDom());
                 BOARDS.forEach(function (b) {
                     if (b.maint) return;
                     var fr = makeBoardFrame(b);
@@ -5477,9 +5619,11 @@
                     var add = e.target.closest('.board-add');
                     if (add) {
                         e.stopPropagation();
+                        var bAttr = add.getAttribute('data-board');
+                        if (bAttr === 'Notas') { openNoteComposer(null); return; }
                         openFormModal(null);
                         var sel = document.getElementById('eqBoard');
-                        sel.value = add.getAttribute('data-board');
+                        sel.value = bAttr;
                         return;
                     }
                     var head = e.target.closest('.board-header');
@@ -5516,6 +5660,12 @@
                     frame.classList.toggle('collapsed', c);
                     frame.querySelector('.board-header').setAttribute('aria-expanded', c ? 'false' : 'true');
                 });
+                var nf = document.getElementById('frame-Notas');
+                if (nf) {
+                    var nc = !!prefs.collapsed['Notas'];
+                    nf.classList.toggle('collapsed', nc);
+                    nf.querySelector('.board-header').setAttribute('aria-expanded', nc ? 'false' : 'true');
+                }
             }
 
             function setBoardCollapsed(id, collapsed) {
@@ -8757,6 +8907,10 @@
                     if (res.v !== undefined) sync.version = String(res.v);
                     if (res.hasOwnProperty('edicionProtegida')) setEditProtected(res.edicionProtegida);
                     if (res.hasOwnProperty('config')) applyRemoteConfig(res.config);
+                    if (Array.isArray(res.notes) && !notesDirty) {
+                        var compOpen = document.getElementById('notesComposer') && document.getElementById('notesComposer').classList.contains('open');
+                        if (!compOpen) { state.notes = normalizeNotes(res.notes); saveNotesLocal(); }
+                    }
                     state.equipment = mergeRemoteEquipment(normalizeEquipment(res.equipment || []));
                     state.sheetStats = res.stats || {};
                     revisarAsignacion(res.asigV);
@@ -8777,6 +8931,7 @@
                 if (!sync.url || sync.checking || sync.pulling || document.visibilityState !== 'visible') return;
                 if (sync.queue.length) { flushSync(); return; }
                 if (configDirty) pushConfig();
+                if (notesDirty) pushNotes();
                 sync.checking = true;
                 apiGet({ action: 'version' }).then(function (res) {
                     sync.checking = false;
@@ -9044,6 +9199,245 @@
                 if (added) saveCustomFrentes();
             }
 
+
+            /* -----------------------------------------------------------------
+               PIZARRA DE NOTAS COMPARTIDAS (debajo de las pizarras de mantenimiento)
+               ----------------------------------------------------------------- */
+            var NOTE_KINDS = { info: 'Aviso', pendiente: 'Pendiente', urgente: 'Urgente' };
+            var noteEditingId = null;
+            var noteKindSel = 'info';
+            var notesDirty = false;
+            var notesTimer = null;
+
+            function normalizeNotes(list) {
+                if (!Array.isArray(list)) return [];
+                var out = [], seen = Object.create(null), now = new Date().toISOString();
+                for (var i = 0; i < list.length && out.length < 80; i++) {
+                    var n = list[i];
+                    if (!n || typeof n !== 'object') continue;
+                    var text = cleanText(n.text, 350, true);
+                    if (!text) continue;
+                    var id = String(n.id || '');
+                    if (!/^[A-Za-z0-9._-]{1,64}$/.test(id) || seen[id]) id = 'nt-' + Date.now() + '-' + i;
+                    seen[id] = true;
+                    out.push({
+                        id: id,
+                        text: text,
+                        kind: hasOwn(NOTE_KINDS, n.kind) ? n.kind : 'info',
+                        pinned: !!n.pinned,
+                        done: !!n.done,
+                        by: cleanText(n.by, LIMITS.operador),
+                        ts: safeIso(n.ts, now),
+                        updatedAt: safeIso(n.updatedAt, safeIso(n.ts, now))
+                    });
+                }
+                return out;
+            }
+
+            function saveNotesLocal() {
+                safeSet(STORAGE_KEY_NOTES, JSON.stringify(state.notes));
+            }
+
+            function scheduleNotesPush() {
+                saveNotesLocal();
+                notesDirty = true;
+                if (!sync.url) return;
+                clearTimeout(notesTimer);
+                notesTimer = setTimeout(pushNotes, 350);
+            }
+
+            function pushNotes() {
+                if (!sync.url || !notesDirty) return Promise.resolve();
+                var payload = state.notes.slice();
+                var p = IN_GAS ? gasCall('apiSaveNotes', payload, pizEditKey) : apiPost({ action: 'notes', notes: payload });
+                return p.then(function () {
+                    notesDirty = false;
+                }).catch(function (err) {
+                    if (err && /Solo lectura/i.test(String(err.message || ''))) {
+                        notesDirty = false;
+                        showToast(err.message, 'warning');
+                    }
+                });
+            }
+
+            function makeNotesBoardDom() {
+                var frame = document.createElement('div');
+                frame.className = 'board-frame notes-board';
+                frame.id = 'frame-Notas';
+                frame.setAttribute('data-board', 'Notas');
+                frame.innerHTML =
+                    '<div class="board-inner">' +
+                        '<div class="board-header" role="button" tabindex="0" aria-expanded="true" aria-controls="surface-Notas" title="Toca para contraer o expandir las notas">' +
+                            '<div class="board-icon" aria-hidden="true"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487 19.5 7.125M4.5 19.5l3.75-.75L19.5 7.5a1.875 1.875 0 0 0-2.652-2.652L5.625 16.073 4.5 19.5Z"/></svg></div>' +
+                            '<div class="board-hd-text">' +
+                                '<div class="board-title-line"><h2 class="board-title">Pizarra de notas</h2></div>' +
+                                '<p class="board-subtitle">Avisos de turno, pendientes y novedades generales</p>' +
+                            '</div>' +
+                            '<div class="board-hd-right">' +
+                                '<span class="board-alert alert-dmg" id="notesUrgentChip" hidden title="Notas urgentes abiertas"></span>' +
+                                '<span class="board-counter" id="count-Notas">0</span>' +
+                                '<button type="button" class="board-add" data-board="Notas" aria-label="Agregar nota" title="Nueva nota">+</button>' +
+                                '<span class="board-chev" aria-hidden="true">▾</span>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="board-surface" id="surface-Notas">' +
+                            '<div class="notes-composer" id="notesComposer">' +
+                                '<textarea id="noteInput" class="field-textarea" maxlength="350" placeholder="Escribe un aviso de turno, repuesto pendiente o novedad general…"></textarea>' +
+                                '<div class="notes-comp-bar">' +
+                                    '<div class="notes-kinds" id="noteKinds">' +
+                                        '<button type="button" class="nk-btn on" data-k="info">Aviso</button>' +
+                                        '<button type="button" class="nk-btn" data-k="pendiente">Pendiente</button>' +
+                                        '<button type="button" class="nk-btn" data-k="urgente">Urgente</button>' +
+                                    '</div>' +
+                                    '<div class="notes-comp-acts">' +
+                                        '<button type="button" class="btn btn-secondary" id="btnNoteCancel">Cancelar</button>' +
+                                        '<button type="button" class="btn btn-primary" id="btnNoteSave">Guardar nota</button>' +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div id="notesListWrap"></div>' +
+                        '</div>' +
+                    '</div>';
+
+                frame.addEventListener('click', function (e) {
+                    var kb = e.target.closest('.nk-btn');
+                    if (kb) {
+                        noteKindSel = kb.getAttribute('data-k');
+                        frame.querySelectorAll('.nk-btn').forEach(function (b) { b.classList.toggle('on', b === kb); });
+                        return;
+                    }
+                    if (e.target.closest('#btnNoteCancel')) { closeNoteComposer(); return; }
+                    if (e.target.closest('#btnNoteSave')) { saveNoteFromComposer(); return; }
+                    var act = e.target.closest('.note-act');
+                    if (act) {
+                        e.stopPropagation();
+                        var nid = act.getAttribute('data-nid');
+                        var op = act.getAttribute('data-op');
+                        handleNoteAction(nid, op);
+                    }
+                });
+                frame.querySelector('#noteInput').addEventListener('keydown', function (e) {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); saveNoteFromComposer(); }
+                    else if (e.key === 'Escape') { e.stopPropagation(); closeNoteComposer(); }
+                });
+                return frame;
+            }
+
+            function openNoteComposer(noteObj) {
+                if (!guardEdit()) return;
+                if (prefs.collapsed['Notas']) setBoardCollapsed('Notas', false);
+                var comp = document.getElementById('notesComposer');
+                var inp = document.getElementById('noteInput');
+                var saveBtn = document.getElementById('btnNoteSave');
+                if (!comp || !inp) return;
+                noteEditingId = noteObj ? noteObj.id : null;
+                noteKindSel = noteObj ? (noteObj.kind || 'info') : 'info';
+                inp.value = noteObj ? noteObj.text : '';
+                saveBtn.textContent = noteObj ? 'Actualizar nota' : 'Guardar nota';
+                comp.querySelectorAll('.nk-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === noteKindSel); });
+                comp.classList.add('open');
+                setTimeout(function () { try { inp.focus(); } catch (e) {} }, 20);
+            }
+
+            function closeNoteComposer() {
+                noteEditingId = null;
+                var comp = document.getElementById('notesComposer');
+                if (comp) comp.classList.remove('open');
+            }
+
+            function saveNoteFromComposer() {
+                if (!guardEdit()) return;
+                var inp = document.getElementById('noteInput');
+                var txt = cleanText(inp.value, 350, true);
+                if (txt.length < 2) { showToast('Escribe el contenido de la nota.', 'warning'); inp.focus(); return; }
+                var nowIso = new Date().toISOString();
+                if (noteEditingId) {
+                    var ex = state.notes.find(function (x) { return x.id === noteEditingId; });
+                    if (ex) { ex.text = txt; ex.kind = noteKindSel; ex.updatedAt = nowIso; }
+                    showToast('Nota actualizada', 'info');
+                } else {
+                    if (state.notes.length >= 80) { showToast('Máximo 80 notas: elimina alguna antigua primero.', 'warning'); return; }
+                    state.notes.unshift({
+                        id: 'nt-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+                        text: txt,
+                        kind: noteKindSel,
+                        pinned: false,
+                        done: false,
+                        by: getUsuario() || '',
+                        ts: nowIso,
+                        updatedAt: nowIso
+                    });
+                    showToast('Nota agregada', 'info');
+                }
+                closeNoteComposer();
+                scheduleNotesPush();
+                renderNotesBoard();
+            }
+
+            function handleNoteAction(id, op) {
+                if (!guardEdit()) return;
+                var idx = -1;
+                for (var i = 0; i < state.notes.length; i++) if (state.notes[i].id === id) { idx = i; break; }
+                if (idx < 0) return;
+                var item = state.notes[idx];
+                if (op === 'edit') { openNoteComposer(item); return; }
+                if (op === 'pin') { item.pinned = !item.pinned; item.updatedAt = new Date().toISOString(); }
+                else if (op === 'done') { item.done = !item.done; item.updatedAt = new Date().toISOString(); }
+                else if (op === 'del') {
+                    var removed = state.notes.splice(idx, 1)[0];
+                    scheduleNotesPush();
+                    renderNotesBoard();
+                    showToast('Nota eliminada', 'warning', {
+                        label: 'Deshacer',
+                        fn: function () {
+                            state.notes.splice(Math.min(idx, state.notes.length), 0, removed);
+                            scheduleNotesPush();
+                            renderNotesBoard();
+                            showToast('Nota restaurada', 'info');
+                        }
+                    });
+                    return;
+                }
+                scheduleNotesPush();
+                renderNotesBoard();
+            }
+
+            function renderNotesBoard() {
+                var wrap = document.getElementById('notesListWrap');
+                var cntEl = document.getElementById('count-Notas');
+                var urgEl = document.getElementById('notesUrgentChip');
+                if (!wrap) return;
+                var active = state.notes.filter(function (n) { return !n.done; }).length;
+                var urg = state.notes.filter(function (n) { return !n.done && n.kind === 'urgente'; }).length;
+                if (cntEl) cntEl.textContent = String(active);
+                if (urgEl) { urgEl.hidden = !urg; urgEl.textContent = '⚠ ' + urg; }
+                if (!state.notes.length) {
+                    wrap.innerHTML = '<div class="board-empty"><strong>Sin notas registradas</strong><span>Pulsa «+» para dejar un aviso de turno o pendiente</span></div>';
+                    return;
+                }
+                var ord = state.notes.slice().sort(function (a, b) {
+                    if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+                    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+                    return Date.parse(b.ts || 0) - Date.parse(a.ts || 0);
+                });
+                wrap.innerHTML = '<div class="notes-list">' + ord.map(function (n) {
+                    var label = n.done ? '✓ Listo' : (NOTE_KINDS[n.kind] || 'Aviso');
+                    return '<article class="note-card nk-' + escapeHTML(n.kind) + (n.done ? ' is-done' : '') + '">' +
+                        '<div class="note-top">' +
+                            '<span class="note-badge">' + (n.pinned ? '📌 ' : '') + escapeHTML(label) + '</span>' +
+                            '<span class="note-acts">' +
+                                '<button type="button" class="note-act' + (n.pinned ? ' is-pin' : '') + '" data-nid="' + escapeHTML(n.id) + '" data-op="pin" title="' + (n.pinned ? 'Desfijar' : 'Fijar arriba') + '">📌</button>' +
+                                '<button type="button" class="note-act" data-nid="' + escapeHTML(n.id) + '" data-op="done" title="' + (n.done ? 'Reabrir nota' : 'Marcar como lista') + '">✓</button>' +
+                                '<button type="button" class="note-act" data-nid="' + escapeHTML(n.id) + '" data-op="edit" title="Editar nota">✎</button>' +
+                                '<button type="button" class="note-act is-del" data-nid="' + escapeHTML(n.id) + '" data-op="del" title="Eliminar nota">✕</button>' +
+                            '</span>' +
+                        '</div>' +
+                        '<div class="note-text">' + escapeHTML(n.text) + '</div>' +
+                        '<div class="note-meta"><span>' + escapeHTML(n.by || 'Sin usuario') + '</span><span>' + escapeHTML(formatTime(n.ts)) + '</span></div>' +
+                    '</article>';
+                }).join('') + '</div>';
+            }
+
             function renderAll() {
                 syncFrentesFromEquipment();
                 populateTypeSelects();
@@ -9052,6 +9446,7 @@
                 updateFamilySelect();
                 renderLegend();
                 renderBoards();
+                renderNotesBoard();
             }
 
             /*
@@ -9532,7 +9927,7 @@
 
                 // Sincroniza si la pizarra está abierta en otra pestaña del mismo navegador
                 window.addEventListener('storage', function (e) {
-                    if ([STORAGE_KEY_EQ, STORAGE_KEY_HIST, STORAGE_KEY_TYPES, STORAGE_KEY_TYPES_HIDDEN, STORAGE_KEY_FRENTES, STORAGE_KEY_FRENTES_ORDER, STORAGE_KEY_FRENTES_HIDDEN].indexOf(e.key) === -1) return;
+                    if ([STORAGE_KEY_EQ, STORAGE_KEY_HIST, STORAGE_KEY_TYPES, STORAGE_KEY_TYPES_HIDDEN, STORAGE_KEY_FRENTES, STORAGE_KEY_FRENTES_ORDER, STORAGE_KEY_FRENTES_HIDDEN, STORAGE_KEY_NOTES].indexOf(e.key) === -1) return;
                     if (state.draggedId) return;
                     resetCustomTypes();
                     loadCustomTypes();
