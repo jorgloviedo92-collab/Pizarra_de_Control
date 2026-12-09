@@ -1710,7 +1710,7 @@
             }
             .header-actions {
                 width: 100%;
-                flex-wrap: nowrap;
+                flex-wrap: wrap;   /* si no caben, pasan a una segunda fila (nunca se salen de la pantalla) */
                 gap: 5px;
             }
             .header-actions .btn {
@@ -9155,7 +9155,10 @@
                 if (b) {
                     b.style.display = pizEditProtected ? '' : 'none';
                     b.classList.toggle('is-open', !pizReadOnly);
-                    b.textContent = pizReadOnly ? '🔒 Activar edición' : '🔓 Bloquear';
+                    // En celular solo el candado (el texto completo queda en el título del botón)
+                    b.innerHTML = pizReadOnly ? '🔒<span class="hide-sm"> Activar edición</span>' : '🔓<span class="hide-sm"> Bloquear</span>';
+                    b.title = pizReadOnly ? 'Activar edición con clave' : 'Bloquear edición';
+                    b.setAttribute('aria-label', b.title);
                 }
             }
             function setEditProtected(flag) {
