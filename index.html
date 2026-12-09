@@ -84,6 +84,13 @@
             padding: 0;
         }
 
+        /* La página nunca se desliza de lado en celular o tablet: si algún elemento queda más ancho
+           que la pantalla, se recorta en lugar de ensanchar la página (las barras con desplazamiento
+           propio, como la de pizarras, siguen deslizándose dentro de sí mismas). */
+        html { overflow-x: hidden; }   /* pasa a la ventana: no rompe el encabezado fijo (sticky) */
+        body { max-width: 100%; }
+        @supports (overflow: clip) { body { overflow-x: clip; } }   /* clip no crea otra zona de desplazamiento */
+
         body {
             background-color: var(--bg-app);
             min-height: 100vh;
@@ -1694,8 +1701,10 @@
                 order: initial;
             }
             .maint-subgrid {
-                grid-template-columns: 1fr;
+                /* minmax(0,1fr): la columna puede achicarse por debajo del ancho de su contenido (celulares de 320px) */
+                grid-template-columns: minmax(0, 1fr);
             }
+            .maint-subgrid > * { min-width: 0; }
             .board-frame, .maint-group .board-frame {
                 min-height: 260px;
             }
@@ -1712,6 +1721,16 @@
                 width: 100%;
                 flex-wrap: wrap;   /* si no caben, pasan a una segunda fila (nunca se salen de la pantalla) */
                 gap: 5px;
+                position: relative;   /* el menú «Más» se ancla a toda la barra, no al botón */
+            }
+            /* Menú «Más» en celular: ocupa el ancho de la barra de botones, debajo de ella, y se desplaza si es largo */
+            .header-actions .menu-wrap { position: static; }
+            .header-actions .menu-panel {
+                left: 0;
+                right: 0;
+                min-width: 0;
+                max-height: 70vh;
+                overflow-y: auto;
             }
             .header-actions .btn {
                 flex: 1 1 auto;
@@ -2069,8 +2088,11 @@
                 position: sticky;
                 top: var(--header-h, 60px);
                 z-index: 20;
-                margin: 0 -16px;
-                padding: 8px 16px;
+                /* Sin margen negativo: el contenedor no tiene relleno lateral en celular, y -16px
+                   hacía la barra 32px más ancha que la pantalla (la página se corría de lado) */
+                margin: 0;
+                padding: 8px 10px;
+                max-width: 100%;
                 background: rgba(242, 244, 243, 0.94);
                 backdrop-filter: blur(6px);
                 border-bottom: 1px solid var(--pro-line);
