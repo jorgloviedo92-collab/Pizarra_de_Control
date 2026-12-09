@@ -2780,6 +2780,27 @@
         html.theme-dark .note-meta { color: #94a3b8 !important; }
         html.theme-dark .note-act { color: #94a3b8; }
         html.theme-dark .note-act:hover { background: rgba(255,255,255,0.1); color: #ffffff; }
+    
+        /* =====================================================================
+           PLAN ISO (NS-FO-OYC-4.1.2.1) — SINCRONIZACIÓN DIRECTA DE EXCEL ISO
+           ===================================================================== */
+        .iso-excel-box {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 12px; padding: 14px; border-radius: 10px;
+            background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
+            border: 1px solid #86efac;
+        }
+        .iso-excel-info { flex: 1 1 260px; font-size: 0.82rem; color: #14532d; line-height: 1.45; }
+        .iso-excel-info strong { display: block; font-size: 0.88rem; margin-bottom: 3px; color: #064e3b; }
+        .iso-excel-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+        .iso-result {
+            padding: 10px 12px; border-radius: 9px;
+            background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 0.8rem; color: #14532d;
+            line-height: 1.45;
+        }
+        html.theme-dark .iso-excel-box { background: #0f291e !important; border-color: #166534 !important; }
+        html.theme-dark .iso-excel-info, html.theme-dark .iso-excel-info strong { color: #bbf7d0 !important; }
+        html.theme-dark .iso-result { background: #12301f !important; border-color: #166534 !important; color: #bbf7d0 !important; }
     </style>
 </head>
 <body>
@@ -2819,6 +2840,7 @@
                     <button id="btnDataMenu" type="button" class="btn btn-dark" aria-haspopup="true" aria-expanded="false" style="width:100%;">Más ▾</button>
                     <div id="dataMenu" class="menu-panel" role="menu">
                         <button id="btnOpenReport" type="button" class="menu-item" role="menuitem">📄 Reporte profesional (PDF)…</button>
+                        <button id="btnOpenIsoPlan" type="button" class="menu-item" role="menuitem">📋 Plan ISO (NS-FO-OYC-4.1.2.1)…</button>
                         <button id="btnExportCSV" type="button" class="menu-item" role="menuitem">Exportar CSV (vista actual)</button>
                         <button id="btnOpenSync" type="button" class="menu-item" role="menuitem">Conectar Google Sheets…</button>
                         <button id="btnSetUser" type="button" class="menu-item" role="menuitem">👤 Usuario de esta pizarra…</button>
@@ -3656,6 +3678,38 @@
             <div class="modal-footer modal-footer-end">
                 <button id="btnCancelBatchReason" type="button" class="btn btn-secondary">Cancelar</button>
                 <button id="btnSaveBatchReason" type="button" class="btn btn-primary">Ingresar equipos</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL: PLAN DE DISTRIBUCIÓN DIARIA ISO (NS-FO-OYC-4.1.2.1) -->
+    <div id="isoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="isoModalTitle">
+        <div class="modal-card modal-lg">
+            <div class="modal-header modal-header-soft">
+                <div>
+                    <h2 id="isoModalTitle" class="modal-title">Plan de distribución diaria · NS-FO-OYC-4.1.2.1</h2>
+                    <p class="modal-subtitle">Actualiza solo la columna Actividad (Taller / Maquia / Frente) y la Fecha en tu Excel original</p>
+                </div>
+                <button id="btnCloseIso" type="button" class="modal-close" aria-label="Cerrar Plan ISO">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="iso-excel-box">
+                    <div class="iso-excel-info">
+                        <strong>Archivo Excel ISO original (.xlsx / .xlsm) — 100 % intacto</strong>
+                        Sube tu archivo original: actualiza solo la columna <b>Actividad</b> (Taller / Maquia / Frente) y la <b>Fecha</b>, conservando tabla dinámica, segmentación, gráfico, logo y macros, y te lo devuelve listo para descargar.
+                    </div>
+                    <div class="iso-excel-actions">
+                        <input id="isoExcelFile" type="file" accept=".xlsx,.xlsm" hidden>
+                        <button id="btnIsoUploadExcel" type="button" class="btn btn-primary">📤 Subir Excel ISO, sincronizar y descargar</button>
+                    </div>
+                </div>
+                <div id="isoResult" class="iso-result" hidden></div>
+                <div id="isoError" class="form-error"></div>
+            </div>
+            <div class="modal-footer">
+                <span class="field-hint">Conserva tabla dinámica, segmentación, gráfico, logo y macros</span>
+                <button id="btnCloseIso2" type="button" class="btn btn-secondary">Cerrar</button>
             </div>
         </div>
     </div>
@@ -5576,7 +5630,7 @@
                 tools.innerHTML =
                     '<span class="boards-hint">' + (IS_TOUCH ? 'Toca un equipo para ver su ficha · mantén presionado para arrastrarlo' : 'Arrastra los códigos entre pizarras o toca uno para ver su ficha') + '</span>' +
                     '<span class="boards-tools-btns">' +
-                        '<button type="button" class="link-btn" id="btnMultiSelect" aria-pressed="false">☑ Selección múltiple</button>' +
+                        '<button type="button" class="link-btn" id="btnToolbarIso">📋 Plan ISO</button><button type="button" class="link-btn" id="btnMultiSelect" aria-pressed="false">☑ Selección múltiple</button>' +
                         '<button type="button" class="link-btn" id="btnCollapseAll">Contraer todas</button>' +
                         '<button type="button" class="link-btn" id="btnExpandAll">Expandir todas</button>' +
                     '</span>';
@@ -5639,6 +5693,7 @@
                         setBoardCollapsed(id, !prefs.collapsed[id]);
                     }
                 });
+                document.getElementById('btnToolbarIso').addEventListener('click', function () { openIsoModal(); });
                 document.getElementById('btnMultiSelect').addEventListener('click', function () { toggleMultiSelect(); });
                 document.getElementById('btnCollapseAll').addEventListener('click', function () { setAllBoardsCollapsed(true); });
                 document.getElementById('btnExpandAll').addEventListener('click', function () { setAllBoardsCollapsed(false); });
@@ -6420,12 +6475,498 @@
                         if (e.target.id === 'batchReasonModal') closeBatchReason();
                     });
                 });
+                document.getElementById('btnOpenIsoPlan').addEventListener('click', openIsoModal);
+                document.getElementById('btnCloseIso').addEventListener('click', closeIsoModal);
+                document.getElementById('btnCloseIso2').addEventListener('click', closeIsoModal);
+                document.getElementById('isoModal').addEventListener('click', function (e) { if (e.target.id === 'isoModal') closeIsoModal(); });
+                document.getElementById('btnIsoUploadExcel').addEventListener('click', function () {
+                    var inp = document.getElementById('isoExcelFile');
+                    inp.value = '';
+                    inp.click();
+                });
+                document.getElementById('isoExcelFile').addEventListener('change', function (e) {
+                    var file = e.target.files && e.target.files[0];
+                    if (file) processIsoExcelFile(file);
+                });
                 document.addEventListener('keydown', function (e) {
                     if (e.key !== 'Escape') return;
-                    if (isModalOpen('userModal')) closeUserModal();
+                    if (isModalOpen('isoModal')) closeIsoModal();
+                    else if (isModalOpen('userModal')) closeUserModal();
                     else if (isModalOpen('batchReasonModal')) closeBatchReason();
                     else if (multiSel.on) toggleMultiSelect(false);
                 });
+            }
+            /* -----------------------------------------------------------------
+               PLAN ISO (NS-FO-OYC-4.1.2.1) — MODAL DE EXCEL ISO
+               ----------------------------------------------------------------- */
+            function localIsoActivity(eq) {
+                if (!eq) return '';
+                if (eq.board === 'Laborando') {
+                    return (eq.family && eq.family !== SIN_FRENTE) ? eq.family : 'Laborando';
+                }
+                if (eq.board === 'Maquia') return 'Maquia';
+                if (esMantenimiento(eq.board)) return 'Taller';
+                return 'Maquia';
+            }
+
+            function openIsoModal() {
+                document.getElementById('dataMenu').classList.remove('open');
+                document.getElementById('isoError').classList.remove('visible');
+                document.getElementById('isoModal').classList.add('open');
+            }
+
+            function closeIsoModal() {
+                document.getElementById('isoModal').classList.remove('open');
+            }
+
+            /* -----------------------------------------------------------------
+               SINCRONIZADOR QUIRÚRGICO DE EXCEL ISO (.xlsx / .xlsm) EN EL NAVEGADOR
+               Conserva 100 % byte-a-byte: tabla dinámica, segmentación (slicer),
+               gráfico, logo, estilos, tabla estructurada y macros (vbaProject.bin).
+               Solo modifica: col. E (Actividad), celda F9 (Fecha) y refreshOnLoad.
+               ----------------------------------------------------------------- */
+            var CRC32_TABLE_ = null;
+            function crc32Bytes(u8) {
+                if (!CRC32_TABLE_) {
+                    CRC32_TABLE_ = new Uint32Array(256);
+                    for (var i = 0; i < 256; i++) {
+                        var c = i;
+                        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+                        CRC32_TABLE_[i] = c >>> 0;
+                    }
+                }
+                var crc = 0xFFFFFFFF;
+                for (var j = 0; j < u8.length; j++) crc = CRC32_TABLE_[(crc ^ u8[j]) & 0xFF] ^ (crc >>> 8);
+                return (crc ^ 0xFFFFFFFF) >>> 0;
+            }
+
+            function streamTransformBytes(u8, ctor, fmt) {
+                var stream = new Blob([u8]).stream().pipeThrough(new ctor(fmt));
+                return new Response(stream).arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
+            }
+
+            function zipReadEntries(buf) {
+                var u8 = new Uint8Array(buf);
+                var dv = new DataView(buf);
+                var td = new TextDecoder('utf-8');
+                // Buscar End of Central Directory (0x06054b50)
+                var minPos = Math.max(0, u8.length - 65557);
+                var eocd = -1;
+                for (var p = u8.length - 22; p >= minPos; p--) {
+                    if (dv.getUint32(p, true) === 0x06054b50) { eocd = p; break; }
+                }
+                if (eocd < 0) throw new Error('El archivo no es un Excel válido (.xlsx / .xlsm).');
+                var count = dv.getUint16(eocd + 10, true);
+                var cdOff = dv.getUint32(eocd + 16, true);
+                var entries = [];
+                var pos = cdOff;
+                for (var i = 0; i < count; i++) {
+                    if (dv.getUint32(pos, true) !== 0x02014b50) throw new Error('Estructura ZIP dañada en el archivo Excel.');
+                    var versionMade = dv.getUint16(pos + 4, true);
+                    var versionNeed = dv.getUint16(pos + 6, true);
+                    var flags = dv.getUint16(pos + 8, true);
+                    var method = dv.getUint16(pos + 10, true);
+                    var modTime = dv.getUint16(pos + 12, true);
+                    var modDate = dv.getUint16(pos + 14, true);
+                    var crc = dv.getUint32(pos + 16, true);
+                    var compSize = dv.getUint32(pos + 20, true);
+                    var uncompSize = dv.getUint32(pos + 24, true);
+                    var nameLen = dv.getUint16(pos + 28, true);
+                    var extraLen = dv.getUint16(pos + 30, true);
+                    var commentLen = dv.getUint16(pos + 32, true);
+                    var intAttr = dv.getUint16(pos + 36, true);
+                    var extAttr = dv.getUint32(pos + 38, true);
+                    var localOff = dv.getUint32(pos + 42, true);
+                    var nameBytes = u8.slice(pos + 46, pos + 46 + nameLen);
+                    var name = td.decode(nameBytes);
+                    if (dv.getUint32(localOff, true) !== 0x04034b50) throw new Error('Cabecera local ZIP no válida: ' + name);
+                    var lNameLen = dv.getUint16(localOff + 26, true);
+                    var lExtraLen = dv.getUint16(localOff + 28, true);
+                    var dataStart = localOff + 30 + lNameLen + lExtraLen;
+                    var compData = u8.slice(dataStart, dataStart + compSize);
+                    entries.push({
+                        name: name, nameBytes: nameBytes,
+                        versionMade: versionMade, versionNeed: versionNeed,
+                        flags: flags & ~0x0008, // sin data descriptor al reescribir
+                        method: method, modTime: modTime, modDate: modDate,
+                        crc: crc, compSize: compSize, uncompSize: uncompSize,
+                        intAttr: intAttr, extAttr: extAttr, compData: compData,
+                        modified: false, rawBytes: null
+                    });
+                    pos += 46 + nameLen + extraLen + commentLen;
+                }
+                return entries;
+            }
+
+            function zipEntryText(entry) {
+                var td = new TextDecoder('utf-8');
+                if (entry.modified && entry.rawBytes) return Promise.resolve(td.decode(entry.rawBytes));
+                if (entry.method === 0) return Promise.resolve(td.decode(entry.compData));
+                if (entry.method === 8) {
+                    if (typeof DecompressionStream !== 'function') {
+                        return Promise.reject(new Error('Tu navegador no soporta descompresión nativa. Usa Chrome, Edge, Firefox o Safari actualizado.'));
+                    }
+                    return streamTransformBytes(entry.compData, DecompressionStream, 'deflate-raw').then(function (raw) {
+                        return td.decode(raw);
+                    });
+                }
+                return Promise.reject(new Error('Método de compresión ZIP no soportado (' + entry.method + ').'));
+            }
+
+            function zipSetEntryText(entry, text) {
+                var raw = new TextEncoder().encode(text);
+                entry.rawBytes = raw;
+                entry.uncompSize = raw.length;
+                entry.crc = crc32Bytes(raw);
+                entry.modified = true;
+                if (typeof CompressionStream === 'function') {
+                    return streamTransformBytes(raw, CompressionStream, 'deflate-raw').then(function (comp) {
+                        entry.compData = comp;
+                        entry.compSize = comp.length;
+                        entry.method = 8;
+                    }).catch(function () {
+                        entry.compData = raw;
+                        entry.compSize = raw.length;
+                        entry.method = 0;
+                    });
+                }
+                entry.compData = raw;
+                entry.compSize = raw.length;
+                entry.method = 0;
+                return Promise.resolve();
+            }
+
+            function zipBuildBlob(entries, mime) {
+                var parts = [];
+                var cdParts = [];
+                var offset = 0;
+                for (var i = 0; i < entries.length; i++) {
+                    var e = entries[i];
+                    var lh = new ArrayBuffer(30);
+                    var ldv = new DataView(lh);
+                    ldv.setUint32(0, 0x04034b50, true);
+                    ldv.setUint16(4, e.versionNeed || 20, true);
+                    ldv.setUint16(6, e.flags, true);
+                    ldv.setUint16(8, e.method, true);
+                    ldv.setUint16(10, e.modTime, true);
+                    ldv.setUint16(12, e.modDate, true);
+                    ldv.setUint32(14, e.crc, true);
+                    ldv.setUint32(18, e.compSize, true);
+                    ldv.setUint32(22, e.uncompSize, true);
+                    ldv.setUint16(26, e.nameBytes.length, true);
+                    ldv.setUint16(28, 0, true);
+                    parts.push(new Uint8Array(lh), e.nameBytes, e.compData);
+
+                    var ch = new ArrayBuffer(46);
+                    var cdv = new DataView(ch);
+                    cdv.setUint32(0, 0x02014b50, true);
+                    cdv.setUint16(4, e.versionMade || 20, true);
+                    cdv.setUint16(6, e.versionNeed || 20, true);
+                    cdv.setUint16(8, e.flags, true);
+                    cdv.setUint16(10, e.method, true);
+                    cdv.setUint16(12, e.modTime, true);
+                    cdv.setUint16(14, e.modDate, true);
+                    cdv.setUint32(16, e.crc, true);
+                    cdv.setUint32(20, e.compSize, true);
+                    cdv.setUint32(24, e.uncompSize, true);
+                    cdv.setUint16(28, e.nameBytes.length, true);
+                    cdv.setUint16(30, 0, true);
+                    cdv.setUint16(32, 0, true);
+                    cdv.setUint16(34, 0, true);
+                    cdv.setUint16(36, e.intAttr, true);
+                    cdv.setUint32(38, e.extAttr, true);
+                    cdv.setUint32(42, offset, true);
+                    cdParts.push(new Uint8Array(ch), e.nameBytes);
+                    offset += 30 + e.nameBytes.length + e.compSize;
+                }
+                var cdSize = 0;
+                for (var j = 0; j < cdParts.length; j++) cdSize += cdParts[j].length;
+                var eocd = new ArrayBuffer(22);
+                var edv = new DataView(eocd);
+                edv.setUint32(0, 0x06054b50, true);
+                edv.setUint16(4, 0, true);
+                edv.setUint16(6, 0, true);
+                edv.setUint16(8, entries.length, true);
+                edv.setUint16(10, entries.length, true);
+                edv.setUint32(12, cdSize, true);
+                edv.setUint32(16, offset, true);
+                edv.setUint16(20, 0, true);
+                return new Blob(parts.concat(cdParts, [new Uint8Array(eocd)]), { type: mime });
+            }
+
+            function xmlEsc(s) {
+                return String(s === null || s === undefined ? '' : s)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            }
+            function xmlUnesc(s) {
+                return String(s || '')
+                    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+                    .replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+            }
+
+            function parseSharedStrings(ssXml) {
+                var list = [];
+                var map = Object.create(null);
+                if (!ssXml) return { list: list, map: map };
+                var doc = new DOMParser().parseFromString(ssXml, 'application/xml');
+                var sis = doc.getElementsByTagName('si');
+                for (var i = 0; i < sis.length; i++) {
+                    var ts = sis[i].getElementsByTagName('t');
+                    var txt = '';
+                    for (var j = 0; j < ts.length; j++) txt += ts[j].textContent || '';
+                    list.push(txt);
+                    if (!Object.prototype.hasOwnProperty.call(map, txt)) map[txt] = i;
+                }
+                return { list: list, map: map };
+            }
+
+            function readCellFromRowXml(rowXml, cellRef, ssList) {
+                var re = new RegExp('<c\\b[^>]*\\br="' + cellRef + '"[^>]*(?:\\/>|>[\\s\\S]*?<\\/c>)');
+                var m = re.exec(rowXml);
+                if (!m) return '';
+                var cell = m[0];
+                var tMatch = /\bt="([^"]+)"/.exec(cell);
+                var t = tMatch ? tMatch[1] : '';
+                if (t === 's') {
+                    var vm = /<v>(\d+)<\/v>/.exec(cell);
+                    return vm ? (ssList[parseInt(vm[1], 10)] || '') : '';
+                }
+                if (t === 'inlineStr') {
+                    var parts = [];
+                    cell.replace(/<t\b[^>]*>([\s\S]*?)<\/t>/g, function (_, txt) { parts.push(xmlUnesc(txt)); });
+                    return parts.join('');
+                }
+                var vm2 = /<v>([\s\S]*?)<\/v>/.exec(cell);
+                return vm2 ? xmlUnesc(vm2[1]) : '';
+            }
+
+            function replaceOrInsertCell(rowXml, cellRef, newContentXml, nextColLetter) {
+                var re = new RegExp('<c\\b([^>]*)\\br="' + cellRef + '"([^>]*)(?:\\/>|>[\\s\\S]*?<\\/c>)');
+                var m = re.exec(rowXml);
+                if (m) {
+                    var attrs = m[1] + m[2];
+                    var sMatch = /\bs="(\d+)"/.exec(attrs);
+                    var sAttr = sMatch ? ' s="' + sMatch[1] + '"' : '';
+                    return rowXml.replace(re, '<c r="' + cellRef + '"' + sAttr + newContentXml + '</c>');
+                }
+                var rowNum = cellRef.replace(/^[A-Z]+/, '');
+                var newCell = '<c r="' + cellRef + '"' + newContentXml + '</c>';
+                if (nextColLetter) {
+                    var nextRe = new RegExp('<c\\b[^>]*\\br="' + nextColLetter + rowNum + '"');
+                    if (nextRe.test(rowXml)) return rowXml.replace(nextRe, newCell + '$&');
+                }
+                return rowXml.replace(/<\/row>$/, newCell + '</row>');
+            }
+
+            function processIsoExcelFile(file) {
+                var btn = document.getElementById('btnIsoUploadExcel');
+                var err = document.getElementById('isoError');
+                var resBox = document.getElementById('isoResult');
+                err.classList.remove('visible');
+                if (resBox) resBox.hidden = true;
+                btn.disabled = true;
+                btn.textContent = 'Procesando Excel ISO…';
+
+                var tabWanted = 'NS-FO-OYC-4.1.2.1';
+                var reader = new FileReader();
+                reader.onerror = function () {
+                    btn.disabled = false;
+                    btn.textContent = '📤 Subir Excel ISO, sincronizar y descargar';
+                    showFormError(err, 'No se pudo leer el archivo seleccionado.');
+                };
+                reader.onload = function (ev) {
+                    Promise.resolve().then(function () {
+                        var entries = zipReadEntries(ev.target.result);
+                        var byName = Object.create(null);
+                        entries.forEach(function (e) { byName[e.name] = e; });
+                        if (!byName['xl/workbook.xml'] || !byName['xl/_rels/workbook.xml.rels']) {
+                            throw new Error('No se encontró la estructura de libro Excel (workbook.xml).');
+                        }
+                        return Promise.all([
+                            zipEntryText(byName['xl/workbook.xml']),
+                            zipEntryText(byName['xl/_rels/workbook.xml.rels']),
+                            byName['xl/sharedStrings.xml'] ? zipEntryText(byName['xl/sharedStrings.xml']) : Promise.resolve('')
+                        ]).then(function (texts) {
+                            var wbDoc = new DOMParser().parseFromString(texts[0], 'application/xml');
+                            var relDoc = new DOMParser().parseFromString(texts[1], 'application/xml');
+                            var sheets = wbDoc.getElementsByTagName('sheet');
+                            var targetRelId = '';
+                            var foundSheetName = '';
+                            for (var i = 0; i < sheets.length; i++) {
+                                var nm = sheets[i].getAttribute('name') || '';
+                                if (nm.trim().toLowerCase() === tabWanted.toLowerCase()) {
+                                    targetRelId = sheets[i].getAttribute('r:id') || sheets[i].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || '';
+                                    foundSheetName = nm;
+                                    break;
+                                }
+                            }
+                            if (!targetRelId) throw new Error('No se encontró la pestaña "' + tabWanted + '" dentro del archivo Excel.');
+                            var rels = relDoc.getElementsByTagName('Relationship');
+                            var sheetPath = '';
+                            for (var j = 0; j < rels.length; j++) {
+                                if (rels[j].getAttribute('Id') === targetRelId) {
+                                    var tgt = rels[j].getAttribute('Target') || '';
+                                    sheetPath = tgt.indexOf('/') === 0 ? tgt.slice(1) : ('xl/' + tgt.replace(/^\.?\//, ''));
+                                    break;
+                                }
+                            }
+                            if (!sheetPath || !byName[sheetPath]) throw new Error('No se pudo localizar la hoja interna "' + sheetPath + '".');
+                            return zipEntryText(byName[sheetPath]).then(function (sheetXml) {
+                                // Mapa de equipos actuales de la Pizarra
+                                var porCod = Object.create(null);
+                                state.equipment.forEach(function (eq) {
+                                    var c = String(eq.code || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+                                    if (c) porCod[c] = eq;
+                                });
+
+                                var ssInfo = parseSharedStrings(texts[2]);
+                                var ssXml = texts[2];
+                                var addedStrings = [];
+                                function getOrAddSharedString(val) {
+                                    var s = String(val);
+                                    if (Object.prototype.hasOwnProperty.call(ssInfo.map, s)) return ssInfo.map[s];
+                                    var idx = ssInfo.list.length;
+                                    ssInfo.list.push(s);
+                                    ssInfo.map[s] = idx;
+                                    addedStrings.push(s);
+                                    return idx;
+                                }
+
+                                // 1) Localizar fila de encabezado (Equipo en A, Actividad en E)
+                                var headerRow = -1;
+                                var rowReScan = /<row\b[^>]*\br="(\d+)"[^>]*>[\s\S]*?<\/row>/g;
+                                var rm;
+                                while ((rm = rowReScan.exec(sheetXml)) !== null) {
+                                    var rNum = parseInt(rm[1], 10);
+                                    if (rNum > 45) break;
+                                    var aVal = readCellFromRowXml(rm[0], 'A' + rNum, ssInfo.list).trim().toLowerCase();
+                                    var eVal = readCellFromRowXml(rm[0], 'E' + rNum, ssInfo.list).trim().toLowerCase();
+                                    if (aVal === 'equipo' && eVal === 'actividad') { headerRow = rNum; break; }
+                                }
+                                if (headerRow < 0) throw new Error('No se encontró la tabla "Equipo / Actividad" en "' + foundSheetName + '".');
+
+                                // Fecha actual de Nicaragua como número de serie de Excel
+                                var hoyIso = managuaAhora().iso;
+                                var hp = hoyIso.split('-');
+                                var excelSerial = Math.floor((Date.UTC(+hp[0], +hp[1] - 1, +hp[2]) - Date.UTC(1899, 11, 30)) / 86400000);
+
+                                // 2) Parchear quirúrgicamente fila 9 (Fecha en F9) y columna E de equipos existentes
+                                var updated = 0, enPizarra = 0;
+                                var stopRows = false;
+                                var previewRows = [];
+                                var newSheetXml = sheetXml.replace(/<row\b[^>]*\br="(\d+)"[^>]*>[\s\S]*?<\/row>/g, function (rowXml, rStr) {
+                                    var rNum = parseInt(rStr, 10);
+                                    if (rNum === 9) {
+                                        var e9 = readCellFromRowXml(rowXml, 'E9', ssInfo.list).trim().toLowerCase();
+                                        if (e9.indexOf('fecha') === 0) {
+                                            return replaceOrInsertCell(rowXml, 'F9', '><v>' + excelSerial + '</v>', 'G');
+                                        }
+                                        return rowXml;
+                                    }
+                                    if (rNum <= headerRow || stopRows) return rowXml;
+                                    var codRaw = readCellFromRowXml(rowXml, 'A' + rNum, ssInfo.list).trim();
+                                    if (/^NS-FO-/i.test(codRaw) || /^Ver\.?\s*\d/i.test(codRaw) || /^Rev\.?\s*\d/i.test(codRaw)) {
+                                        stopRows = true;
+                                        return rowXml;
+                                    }
+                                    if (!codRaw) return rowXml;
+                                    var codU = codRaw.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+                                    var eq = porCod[codU] || null;
+                                    var actOld = readCellFromRowXml(rowXml, 'E' + rNum, ssInfo.list).trim();
+                                    var actNew = actOld;
+                                    if (eq) {
+                                        enPizarra++;
+                                        actNew = localIsoActivity(eq);
+                                        var cellBody;
+                                        if (byName['xl/sharedStrings.xml']) {
+                                            var si = getOrAddSharedString(actNew);
+                                            cellBody = ' t="s"><v>' + si + '</v>';
+                                        } else {
+                                            cellBody = ' t="inlineStr"><is><t>' + xmlEsc(actNew) + '</t></is>';
+                                        }
+                                        rowXml = replaceOrInsertCell(rowXml, 'E' + rNum, cellBody, 'F');
+                                        if (actOld !== actNew) updated++;
+                                    }
+                                    previewRows.push({
+                                        code: codRaw,
+                                        familia: readCellFromRowXml(rowXml, 'B' + rNum, ssInfo.list).trim(),
+                                        tipo: readCellFromRowXml(rowXml, 'C' + rNum, ssInfo.list).trim(),
+                                        modelo: readCellFromRowXml(rowXml, 'D' + rNum, ssInfo.list).trim(),
+                                        actividadISO: actNew,
+                                        actividadPiz: actNew,
+                                        detalle: readCellFromRowXml(rowXml, 'F' + rNum, ssInfo.list).trim(),
+                                        enPizarra: !!eq,
+                                        board: eq ? eq.board : ''
+                                    });
+                                    return rowXml;
+                                });
+
+                                // 3) Actualizar sharedStrings.xml si se agregaron actividades nuevas (p. ej. un frente nuevo)
+                                var tasks = [zipSetEntryText(byName[sheetPath], newSheetXml)];
+                                if (addedStrings.length && byName['xl/sharedStrings.xml']) {
+                                    var extraXml = addedStrings.map(function (s) {
+                                        var preserve = (/^\s|\s$/.test(s)) ? ' xml:space="preserve"' : '';
+                                        return '<si><t' + preserve + '>' + xmlEsc(s) + '</t></si>';
+                                    }).join('');
+                                    var newSsXml = ssXml.replace(/<\/sst>\s*$/, extraXml + '</sst>');
+                                    newSsXml = newSsXml.replace(/<sst\b([^>]*)>/, function (tag) {
+                                        var t2 = tag.replace(/\buniqueCount="\d+"/, 'uniqueCount="' + ssInfo.list.length + '"');
+                                        if (/\bcount="(\d+)"/.test(t2)) {
+                                            t2 = t2.replace(/\bcount="(\d+)"/, function (_, n) { return 'count="' + (parseInt(n, 10) + addedStrings.length) + '"'; });
+                                        }
+                                        return t2;
+                                    });
+                                    tasks.push(zipSetEntryText(byName['xl/sharedStrings.xml'], newSsXml));
+                                }
+
+                                // 4) Activar refreshOnLoad="1" en caché de tabla dinámica para que Excel refresque HojaDinamica y segmentación al abrir
+                                entries.forEach(function (ent) {
+                                    if (/^xl\/pivotCache\/pivotCacheDefinition\d*\.xml$/i.test(ent.name)) {
+                                        tasks.push(zipEntryText(ent).then(function (pcXml) {
+                                            if (!/\brefreshOnLoad="/.test(pcXml)) {
+                                                pcXml = pcXml.replace(/<pivotCacheDefinition\b/, '<pivotCacheDefinition refreshOnLoad="1"');
+                                                return zipSetEntryText(ent, pcXml);
+                                            }
+                                        }));
+                                    }
+                                });
+
+                                return Promise.all(tasks).then(function () {
+                                    var isXlsm = /\.xlsm$/i.test(file.name);
+                                    var mime = isXlsm
+                                        ? 'application/vnd.ms-excel.sheet.macroEnabled.12'
+                                        : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+                                    var blob = zipBuildBlob(entries, mime);
+                                    var ext = isXlsm ? '.xlsm' : '.xlsx';
+                                    var baseName = file.name.replace(/\.(xlsx|xlsm)$/i, '').replace(/\s*-\s*\d{2,4}[-/]\d{2}[-/]\d{2,4}$/, '');
+                                    var outName = baseName + ' - ' + hoyIso + ext;
+                                    var dlUrl = URL.createObjectURL(blob);
+                                    var a = document.createElement('a');
+                                    a.href = dlUrl;
+                                    a.download = outName;
+                                    document.body.appendChild(a);
+                                    a.click();
+                                    document.body.removeChild(a);
+                                    setTimeout(function () { URL.revokeObjectURL(dlUrl); }, 2000);
+
+                                    if (resBox) {
+                                        resBox.hidden = false;
+                                        resBox.innerHTML =
+                                            '<b>✓ Excel ISO sincronizado y descargado:</b> ' + escapeHTML(outName) + '<br>' +
+                                            enPizarra + ' de ' + previewRows.length + ' equipos enlazados (' + updated + ' cambios aplicados) · Fecha: <b>' + escapeHTML(hoyIso) + '</b>';
+                                    }
+                                    showToast('Excel ISO sincronizado y descargado (' + enPizarra + ' equipos enlazados, ' + updated + ' cambios)', 'info');
+                                });
+                            });
+                        });
+                    }).catch(function (e) {
+                        showFormError(err, e && e.message ? e.message : 'No se pudo procesar el archivo Excel ISO.');
+                    }).finally(function () {
+                        btn.disabled = false;
+                        btn.textContent = '📤 Subir Excel ISO, sincronizar y descargar';
+                    });
+                };
+                reader.readAsArrayBuffer(file);
             }
 
             /* -----------------------------------------------------------------
@@ -8621,8 +9162,8 @@
                 var was = pizEditProtected;
                 pizEditProtected = !!flag;
                 applyPizEditState();
-                if (pizEditProtected && pizEditKey && !was && IN_GAS) {
-                    gasCall('apiVerificarEditor', pizEditKey).catch(function () {
+                if (pizEditProtected && pizEditKey && !was) {
+                    verificarClaveEditor(pizEditKey).catch(function () {
                         pizEditKey = '';
                         try { sessionStorage.removeItem('piz_ed_key'); } catch (e) {}
                         applyPizEditState();
@@ -8646,7 +9187,7 @@
                 if (!k) { showFormError(errEl, 'Escribe la clave de editor.'); return; }
                 var btn = document.getElementById('btnConfirmEdKey');
                 btn.disabled = true; btn.textContent = 'Verificando…';
-                gasCall('apiVerificarEditor', k).then(function () {
+                verificarClaveEditor(k).then(function () {
                     pizEditKey = k;
                     try { sessionStorage.setItem('piz_ed_key', k); } catch (e) {}
                     applyPizEditState();
@@ -8657,6 +9198,20 @@
                 }).finally(function () {
                     btn.disabled = false; btn.textContent = 'Activar';
                 });
+            }
+
+            /** Comprueba la clave de editor por el enlace /exec o por la API por URL (GitHub Pages). */
+            function verificarClaveEditor(k) {
+                if (IN_GAS) return gasCall('apiVerificarEditor', k);
+                if (!sync.url) return Promise.reject(new Error('Conecta primero la pizarra con la hoja.'));
+                var body = { action: 'verificarEditor', claveEditor: k };
+                if (sync.key) body.clave = sync.key;
+                return fetch(sync.url, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(body)
+                }).then(parseApiResponse);
             }
 
             function gasCall(fnName, arg, arg2) {
@@ -8784,6 +9339,8 @@
                     return Promise.reject(new Error('Acción no reconocida'));
                 }
                 if (sync.key) body.clave = sync.key;
+                // Guardar exige la clave de editor también por URL (solo se recuerda en esta sesión)
+                if (pizEditKey) body.claveEditor = pizEditKey;
                 // text/plain evita la verificación CORS previa que Apps Script no admite
                 return fetch(sync.url, {
                     method: 'POST',
