@@ -2963,13 +2963,16 @@
         <section class="controls-bar" aria-label="Filtros y leyenda">
             <div class="controls-top">
                 <div class="search-and-family">
+                    <!-- Formulario propio (sin campo de clave): el celular no ofrece contraseñas guardadas en el buscador -->
+                    <form id="searchForm" role="search" autocomplete="off" onsubmit="return false;" style="display:contents;">
                     <div class="search-wrap">
                         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z"/>
                         </svg>
-                        <input id="searchInput" class="field-input" type="search" inputmode="search" autocomplete="off" placeholder="Buscar equipo: DUA, P4A, ponchado...">
+                        <input id="searchInput" name="buscar-equipo" class="field-input" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Buscar equipo: DUA, P4A, ponchado...">
                         <button id="btnClearSearch" type="button" class="search-clear" aria-label="Borrar búsqueda">✕</button>
                     </div>
+                    </form>
                     <button id="btnToggleFilters" type="button" class="btn btn-secondary filters-toggle" aria-expanded="false">Filtros ▾</button>
 
                     <div class="family-wrap">
@@ -3216,16 +3219,16 @@
                     <a id="btnSyncOpenSheet" class="btn btn-blue" href="#" target="_blank" rel="noopener">Abrir la hoja</a>
                 </div>
 
-                <div id="syncSetup">
+                <form id="syncSetup" autocomplete="off" onsubmit="return false;">
                 <div class="form-field">
                     <label for="syncUrl">URL de la aplicación web (Apps Script) *</label>
-                    <input id="syncUrl" class="field-input" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+                    <input id="syncUrl" name="sync-url" class="field-input" type="url" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="https://script.google.com/macros/s/.../exec">
                 </div>
                 <div class="form-field">
                     <label for="syncKey">Clave (opcional)</label>
-                    <input id="syncKey" class="field-input" type="text" autocomplete="off" placeholder="Solo si la pusiste en el código (CLAVE)">
+                    <input id="syncKey" name="sync-clave" class="field-input" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="Solo si la pusiste en el código (CLAVE)">
                 </div>
-                </div>
+                </form>
                 <div id="syncError" class="form-error"></div>
 
                 <ol class="sync-steps" id="syncSteps">
@@ -3633,10 +3636,14 @@
                 <button id="btnCloseEdKey" type="button" class="modal-close" aria-label="Cerrar">✕</button>
             </div>
             <div class="modal-body">
+                <!-- Formulario propio: si el celular guarda la clave, la asocia a «Editor Pizarra» y no a la URL ni al buscador -->
+                <form id="edKeyForm" autocomplete="off" onsubmit="return false;">
+                <input type="text" name="username" autocomplete="username" value="Editor Pizarra" readonly tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
                 <div class="form-field">
                     <label for="edKeyInput">Clave de editor</label>
-                    <input id="edKeyInput" class="field-input" type="password" autocomplete="off" placeholder="Escribe la clave de editor">
+                    <input id="edKeyInput" name="clave-editor" class="field-input" type="password" autocomplete="current-password" placeholder="Escribe la clave de editor">
                 </div>
+                </form>
                 <div id="edKeyError" class="form-error"></div>
             </div>
             <div class="modal-footer modal-footer-end">
