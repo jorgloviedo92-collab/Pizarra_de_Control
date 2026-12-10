@@ -2666,13 +2666,12 @@
            ===================================================================== */
         .modal-card.bit-card { max-width: 720px; }
         .bit-form { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--pro-line); border-radius: 10px; background: #f8faf9; }
-        .bit-form-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px; }
         .bit-form .form-field { margin: 0; }
         .bit-form textarea { min-height: 74px; resize: vertical; }
         .bit-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
         .bit-firma { font-size: 0.76rem; color: var(--pro-ink-3); min-width: 0; }
         .bit-ro-hint { display: none; font-size: 0.8rem; color: var(--pro-ink-3); padding: 8px 10px; border: 1px dashed var(--pro-line); border-radius: 8px; }
-        body.piz-ro .bit-form, body.piz-ro #btnDetailBitacora { display: none !important; }
+        body.piz-ro .bit-form, body.piz-ro #btnDetailBitacora, body.piz-ro .bit-del { display: none !important; }
         body.piz-ro .bit-ro-hint { display: block; }
         .bit-filtros { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 6px; margin-top: 12px; }
         .bit-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
@@ -2690,9 +2689,12 @@
         .bit-eq { border: 1px solid #b9e2c7; background: #f1faf4; color: #116632; border-radius: 6px; padding: 0 6px; font-weight: 700; font-size: 0.76rem; cursor: pointer; font-family: var(--font-mono); }
         .bit-detalle { margin-top: 4px; font-size: 0.86rem; color: var(--pro-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
         .bit-autor { margin-top: 3px; font-size: 0.72rem; color: var(--pro-ink-3); }
+        .bit-pie { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+        .bit-del { border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; border-radius: 6px; padding: 2px 8px; font-size: 0.72rem; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+        .bit-del:hover { background: #fee2e2; border-color: #fca5a5; }
+        .bit-del:disabled { opacity: 0.5; cursor: wait; }
         .bit-vacio { text-align: center; color: var(--pro-ink-3); font-size: 0.84rem; padding: 18px 8px; }
         @media (max-width: 540px) {
-            .bit-form-row { grid-template-columns: minmax(0, 1fr); }
             .bit-filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
             .bit-filtros #bitBuscar { grid-column: 1 / -1; }
             .bit-form-foot .btn { width: 100%; }
@@ -2701,6 +2703,7 @@
         html.theme-dark .bit-detalle, html.theme-dark .bit-hora { color: #e2e8f0; }
         html.theme-dark .bit-chip { background: #334155; color: #e2e8f0; }
         html.theme-dark .bit-eq { background: #14532d; border-color: #166534; color: #bbf7d0; }
+        html.theme-dark .bit-del { background: #450a0a; border-color: #7f1d1d; color: #fecaca; }
 
         /* Modo solo lectura (cuando CLAVE_EDITOR está activa en Code.gs) */
         body.piz-ro #btnNewEquipment, body.piz-ro .board-add, body.piz-ro #btnAddDamage,
@@ -3579,7 +3582,7 @@
             <div class="modal-header modal-header-soft">
                 <div>
                     <h2 id="bitTitle" class="modal-title">📓 Bitácora electrónica</h2>
-                    <p id="bitSubtitle" class="modal-subtitle">Registro permanente del turno: lo anotado no se edita ni se borra</p>
+                    <p id="bitSubtitle" class="modal-subtitle">Registro del turno</p>
                 </div>
                 <button id="btnCloseBitacora" type="button" class="modal-close" aria-label="Cerrar bitácora">✕</button>
             </div>
@@ -3587,16 +3590,9 @@
             <div class="modal-body">
                 <!-- Nueva entrada (formulario propio: no recarga la página ni ofrece contraseñas) -->
                 <form id="bitForm" class="bit-form" autocomplete="off" onsubmit="return false;">
-                    <div class="bit-form-row">
-                        <div class="form-field">
-                            <label for="bitCategoria">Categoría</label>
-                            <select id="bitCategoria" class="field-select"></select>
-                        </div>
-                        <div class="form-field">
-                            <label for="bitEquipo">Equipo (opcional)</label>
-                            <input id="bitEquipo" name="bit-equipo" class="field-input input-code-alnum" type="text" maxlength="6" list="bitCodes" autocomplete="off" autocapitalize="characters" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Ej: P4A">
-                            <datalist id="bitCodes"></datalist>
-                        </div>
+                    <div class="form-field">
+                        <label for="bitCategoria">Categoría</label>
+                        <select id="bitCategoria" class="field-select"></select>
                     </div>
                     <div class="form-field">
                         <label for="bitDetalle">Detalle</label>
@@ -3612,7 +3608,7 @@
 
                 <!-- Filtros -->
                 <form id="bitFiltros" class="bit-filtros" autocomplete="off" onsubmit="return false;">
-                    <input id="bitBuscar" name="bit-buscar" class="field-input" type="search" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Buscar texto, equipo o usuario…" aria-label="Buscar en la bitácora">
+                    <input id="bitBuscar" name="bit-buscar" class="field-input" type="search" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Buscar texto o usuario…" aria-label="Buscar en la bitácora">
                     <select id="bitFiltroCat" class="field-select" aria-label="Filtrar por categoría"></select>
                     <select id="bitFiltroTurno" class="field-select" aria-label="Filtrar por turno">
                         <option value="">Ambos turnos</option>
@@ -9895,16 +9891,20 @@
 
             /* -----------------------------------------------------------------
                BITÁCORA ELECTRÓNICA
-               Registro permanente del turno (pestaña "Bitácora" de la hoja). Lo escrito se guarda
-               primero en este dispositivo y se sube en cuanto hay conexión; nunca se edita ni se borra.
+               Registro del turno (pestaña "Bitácora" de la hoja). Lo escrito se guarda primero en
+               este dispositivo y se sube en cuanto hay conexión. No se edita; un editor puede eliminar
+               cada entrada (botón 🗑 Eliminar).
                ----------------------------------------------------------------- */
             var STORAGE_KEY_BIT = 'pizarra_flota_v8_bitacora';            // últimas entradas (copia local)
             var STORAGE_KEY_BIT_PEND = 'pizarra_flota_v8_bitacora_pend';  // escritas aquí y aún sin subir
-            var BIT_CATEGORIAS = ['Novedad', 'Entrega de turno', 'Incidente', 'Mantenimiento', 'Seguridad', 'Otro'];
+            var BIT_CATEGORIAS = ['Incidente', 'Entrega de turno', 'Novedad'];
+            // Categorías de entradas anteriores: se siguen mostrando, pero ya no se ofrecen al escribir
+            var BIT_CATEGORIAS_ANTIGUAS = ['Mantenimiento', 'Seguridad', 'Otro'];
             var BIT_CLASE = { 'Novedad': 'cat-novedad', 'Entrega de turno': 'cat-entrega', 'Incidente': 'cat-incidente',
                               'Mantenimiento': 'cat-mantenimiento', 'Seguridad': 'cat-seguridad', 'Otro': 'cat-otro' };
             var BIT_MAX_LOCAL = 1000;
-            var bit = { entradas: [], pendientes: [], version: null, cargando: false, subiendo: false, cargada: false };
+            var bit = { entradas: [], pendientes: [], version: null, cargando: false, subiendo: false, cargada: false,
+                        borrarAlSubir: Object.create(null), borrando: Object.create(null) };
 
             function bitNormalizar(e) {
                 if (!e || typeof e !== 'object') return null;
@@ -9917,7 +9917,7 @@
                     ts: safeIso(e.ts, new Date().toISOString()),
                     turno: e.turno === 'Noche' || e.turno === 'Día' ? e.turno : bitTurno(e.ts),
                     usuario: cleanText(e.usuario, 60) || 'Sin identificar',
-                    categoria: BIT_CATEGORIAS.indexOf(e.categoria) !== -1 ? e.categoria : 'Novedad',
+                    categoria: BIT_CATEGORIAS.indexOf(e.categoria) !== -1 || BIT_CATEGORIAS_ANTIGUAS.indexOf(e.categoria) !== -1 ? e.categoria : 'Novedad',
                     equipo: eq,
                     pizarra: cleanText(e.pizarra, 28),
                     frente: cleanText(e.frente, 28),
@@ -9962,6 +9962,9 @@
             function bitApiAgregar(e) {
                 return IN_GAS ? gasCall('apiBitacoraAdd', e, pizEditKey) : apiPost({ action: 'bitacora-add', entrada: e });
             }
+            function bitApiEliminar(id) {
+                return IN_GAS ? gasCall('apiBitacoraDel', id, pizEditKey) : apiPost({ action: 'bitacora-del', id: id });
+            }
 
             /** Descarga las últimas entradas de la hoja (si hay conexión). */
             function bitCargarRemoto() {
@@ -9982,11 +9985,17 @@
                 if (!sync.url || bit.subiendo || !bit.pendientes.length) return Promise.resolve();
                 bit.subiendo = true;
                 var e = bit.pendientes[0];
-                var envio = { id: e.id, ts: e.ts, usuario: e.usuario, categoria: e.categoria, equipo: e.equipo, detalle: e.detalle };
+                var envio = { id: e.id, ts: e.ts, usuario: e.usuario, categoria: e.categoria, detalle: e.detalle };
                 return bitApiAgregar(envio).then(function (res) {
                     bit.subiendo = false;
                     bit.pendientes = bit.pendientes.filter(function (x) { return x.id !== e.id; });
                     var guardada = res && res.entrada ? bitNormalizar(res.entrada) : null;
+                    // Se eliminó mientras subía: se borra también de la hoja
+                    if (bit.borrarAlSubir[e.id]) {
+                        delete bit.borrarAlSubir[e.id];
+                        guardada = null;
+                        bitApiEliminar(e.id).catch(function () { showToast('Bitácora: no se pudo eliminar una entrada recién subida; elimínala de nuevo.', 'warning'); bitCargarRemoto(); });
+                    }
                     if (guardada) bit.entradas = [guardada].concat(bit.entradas.filter(function (x) { return x.id !== guardada.id; }));
                     if (res && res.bitV !== undefined) bit.version = String(res.bitV);
                     bitGuardarLocal();
@@ -10012,8 +10021,9 @@
 
             function openBitacora(codigo) {
                 bitLlenarSelects();
-                var eq = document.getElementById('bitEquipo');
-                if (codigo) eq.value = String(codigo).toUpperCase();
+                // Desde la ficha de un equipo: el código se escribe al inicio del detalle
+                var det = document.getElementById('bitDetalle');
+                if (codigo && !det.value.trim()) det.value = String(codigo).toUpperCase() + ': ';
                 document.getElementById('bitError').classList.remove('visible');
                 bitActualizarFirma();
                 bitRender();
@@ -10033,9 +10043,6 @@
                     document.getElementById('bitFiltroCat').innerHTML = '<option value="">Todas las categorías</option>' +
                         BIT_CATEGORIAS.map(function (c) { return '<option>' + escapeHTML(c) + '</option>'; }).join('');
                 }
-                var dl = document.getElementById('bitCodes');
-                dl.innerHTML = state.equipment.map(function (e) { return e.code; }).sort()
-                    .map(function (c) { return '<option value="' + escapeHTML(c) + '"></option>'; }).join('');
             }
 
             function bitActualizarFirma() {
@@ -10052,15 +10059,11 @@
                 if (!usuario) { showFormError(errEl, 'Primero identifícate: escribe tu nombre en 👤 (queda como firma de la entrada).'); openUserModal(); return; }
                 var detalle = cleanText(document.getElementById('bitDetalle').value, 1000, true);
                 if (detalle.length < 3) { showFormError(errEl, 'Escribe el detalle (3 caracteres o más).'); return; }
-                var eqTxt = String(document.getElementById('bitEquipo').value || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-                if (eqTxt && !/^[A-Z0-9]{3,6}$/.test(eqTxt)) { showFormError(errEl, 'El código de equipo debe tener de 3 a 6 letras o números.'); return; }
-                var item = eqTxt ? findEquipmentByCode(eqTxt) : null;
                 var ahora = new Date().toISOString();
                 var e = bitNormalizar({
                     id: 'bt-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
                     ts: ahora, turno: bitTurno(ahora), usuario: usuario,
                     categoria: document.getElementById('bitCategoria').value,
-                    equipo: eqTxt, pizarra: item ? item.board : '', frente: item ? item.family : '',
                     detalle: detalle
                 });
                 if (!e) { showFormError(errEl, 'No se pudo preparar la entrada.'); return; }
@@ -10068,7 +10071,6 @@
                 bit.pendientes.push(e);
                 bitGuardarLocal();
                 document.getElementById('bitDetalle').value = '';
-                document.getElementById('bitEquipo').value = '';
                 bitRender();
                 showToast(sync.url ? 'Anotado en la bitácora' : 'Anotado en la bitácora de este dispositivo (sin hoja conectada)', 'info');
                 bitSubirPendientes();
@@ -10118,10 +10120,60 @@
                             (e.pend ? '<span title="Se sube a la hoja en cuanto haya conexión">⏳ pendiente de subir</span>' : '') +
                         '</div>' +
                         '<div class="bit-detalle">' + escapeHTML(e.detalle) + '</div>' +
-                        '<div class="bit-autor">— ' + escapeHTML(e.usuario) + '</div>' +
+                        '<div class="bit-pie">' +
+                            '<div class="bit-autor">— ' + escapeHTML(e.usuario) + '</div>' +
+                            '<button type="button" class="bit-del" data-id="' + escapeHTML(e.id) + '"' +
+                                (bit.borrando[e.id] ? ' disabled' : '') + ' title="Eliminar esta entrada" aria-label="Eliminar entrada">🗑 Eliminar</button>' +
+                        '</div>' +
                     '</div>';
                 });
                 box.innerHTML = html;
+            }
+
+            /** Pide confirmación y elimina la entrada: si aún no se subió, solo aquí; si ya está en la hoja, también allá. */
+            function bitPedirEliminar(id) {
+                if (pizReadOnly) { showToast('Modo solo lectura: activa la edición con tu clave primero.', 'warning'); return; }
+                var e = bitTodas().filter(function (x) { return x.id === id; })[0];
+                if (!e || bit.borrando[id]) return;
+                var resumen = e.detalle.length > 80 ? e.detalle.slice(0, 80) + '…' : e.detalle;
+                openConfirm('Eliminar entrada de la bitácora',
+                    '¿Eliminar esta entrada (' + e.categoria + ', ' + e.usuario + ')? «' + resumen + '». No se puede deshacer.',
+                    function () { bitEliminar(id); });
+            }
+
+            function bitEliminar(id) {
+                var pend = bit.pendientes.filter(function (x) { return x.id === id; })[0];
+                if (pend) {
+                    // Si se está subiendo justo ahora, se borra de la hoja en cuanto termine
+                    if (bit.subiendo && bit.pendientes[0] && bit.pendientes[0].id === id) bit.borrarAlSubir[id] = true;
+                    bit.pendientes = bit.pendientes.filter(function (x) { return x.id !== id; });
+                    bitGuardarLocal();
+                    bitRender();
+                    showToast('Entrada eliminada', 'info');
+                    return;
+                }
+                if (!sync.url) {
+                    bit.entradas = bit.entradas.filter(function (x) { return x.id !== id; });
+                    bitGuardarLocal();
+                    bitRender();
+                    showToast('Entrada eliminada', 'info');
+                    return;
+                }
+                bit.borrando[id] = true;
+                bitRender();
+                bitApiEliminar(id).then(function (res) {
+                    delete bit.borrando[id];
+                    bit.entradas = bit.entradas.filter(function (x) { return x.id !== id; });
+                    if (res && res.bitV !== undefined) bit.version = String(res.bitV);
+                    bitGuardarLocal();
+                    if (isModalOpen('bitacoraModal')) bitRender();
+                    showToast('Entrada eliminada', 'info');
+                }).catch(function (err) {
+                    delete bit.borrando[id];
+                    if (isModalOpen('bitacoraModal')) bitRender();
+                    var msg = String(err && err.message || '');
+                    showToast('No se pudo eliminar' + (msg ? ': ' + msg : ' (revisa la conexión)'), 'error');
+                });
             }
 
             function bitExportarCSV() {
@@ -10157,6 +10209,8 @@
                 document.getElementById('btnCloseBitacora2').addEventListener('click', closeBitacora);
                 document.getElementById('bitacoraModal').addEventListener('click', function (e) {
                     if (e.target.id === 'bitacoraModal') { closeBitacora(); return; }
+                    var del = e.target.closest && e.target.closest('.bit-del');
+                    if (del) { bitPedirEliminar(del.getAttribute('data-id')); return; }
                     var b = e.target.closest && e.target.closest('.bit-eq');
                     if (b) {
                         var item = findEquipmentByCode(b.getAttribute('data-code'));
