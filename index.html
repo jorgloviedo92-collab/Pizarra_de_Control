@@ -122,9 +122,14 @@
 
         .container {
             width: 100%;
-            max-width: 1680px;
-            margin: 0 auto;
-            padding: 0 16px;
+            max-width: none;            /* todo el ancho de la pantalla */
+            margin: 0;
+            padding: 0 12px;
+        }
+        /* Margen lateral mínimo (los bloques de encabezado y contenido no lo quitan) */
+        .container.header-inner, .container.main-wrap { padding-left: 12px; padding-right: 12px; }
+        @media (max-width: 640px) {
+            .container, .container.header-inner, .container.main-wrap { padding-left: 8px; padding-right: 8px; }
         }
 
         /* =====================================================================
@@ -2190,7 +2195,34 @@
         .boards-layout.v2 { display: flex; flex-direction: column; gap: 8px; }
         .boards-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; color: #64748b; padding: 0 2px; font-size: 0.7rem; margin: 0; }
         .boards-tools-btns { display: flex; gap: 14px; }
-        .boards-layout.v2 .boards-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: 'izq medio der'; gap: 14px; align-items: start; }
+        .boards-layout.v2 .boards-main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: 'izq medio der'; gap: 14px; align-items: start; }
+        /* Maquia contraída de lado: queda una franja angosta y Laborando toma el espacio */
+        .board-hcollapse {
+            width: 26px; height: 26px; border-radius: 6px; flex: none;
+            border: 1px solid var(--bc); background: #ffffff; color: var(--bc);
+            font-size: 0.9rem; font-weight: 700; line-height: 1; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .board-hcollapse:hover { background: var(--bc); color: #ffffff; }
+        @media (min-width: 761px) {
+            .boards-layout.v2 .boards-main.maquia-mini { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.3fr) 48px; }
+            .boards-layout.v2 .maquia-mini .board-frame.h-mini .board-surface { display: none; }
+            .boards-layout.v2 .maquia-mini .board-frame.h-mini .board-header {
+                flex-direction: column; justify-content: flex-start; align-items: center;
+                min-height: 260px; padding: 8px 0 !important; gap: 10px !important; border-bottom: none;
+            }
+            .boards-layout.v2 .maquia-mini .board-frame.h-mini .board-icon { position: static !important; width: 30px !important; height: 30px !important; }
+            .boards-layout.v2 .maquia-mini .board-frame.h-mini .board-hd-text { flex: none; padding: 0 !important; }
+            .boards-layout.v2 .maquia-mini .board-frame.h-mini .board-title { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+            .boards-layout.v2 .maquia-mini .board-frame.h-mini .board-subtitle,
+            .boards-layout.v2 .maquia-mini .board-frame.h-mini .board-sub-badge,
+            .boards-layout.v2 .maquia-mini .board-frame.h-mini .board-add,
+            .boards-layout.v2 .maquia-mini .board-frame.h-mini .board-alert,
+            .boards-layout.v2 .maquia-mini .board-frame.h-mini .board-chev { display: none !important; }
+            .boards-layout.v2 .maquia-mini .board-frame.h-mini .board-hd-right { flex-direction: column-reverse; gap: 8px; }
+            .boards-layout.v2 .maquia-mini .board-frame.h-mini .board-counter { min-width: 0; padding: 2px 5px; font-size: 0.78rem; }
+        }
+        @media (max-width: 760px) { .board-hcollapse { display: none; } }
         .boards-layout.v2 .boards-main > .col-left { grid-area: izq; min-width: 0; }
         .boards-layout.v2 .boards-main > .maint-group { grid-area: medio; min-width: 0; }
         .boards-layout.v2 .boards-main > .col-right { grid-area: der; min-width: 0; }
@@ -2207,6 +2239,36 @@
         .boards-layout.v2 .maint-group-meta { flex-wrap: wrap; }
         .boards-layout.v2 .maint-group .board-surface { min-height: 0; padding: 10px; }
         .boards-layout.v2 .maint-group.pulse { animation: maintPulse 1.4s ease; }
+        /* Panel de mantenimiento con pestañas Taller / Notas; pizarras del taller una debajo de otra */
+        .boards-layout.v2 .maint-group { padding: 0 !important; gap: 0 !important; overflow: hidden; }
+        .maint-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #e4e6e4; }
+        .maint-tab {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+            padding: 10px 8px 9px; background: #f1f2f1; color: #3d4440; font-size: 0.95rem; font-weight: 400;
+            border-bottom: 2px solid transparent; cursor: pointer; transition: background 0.12s ease;
+        }
+        .maint-tab + .maint-tab { border-left: 1px solid #e4e6e4; }
+        .maint-tab:hover { background: #e9ebe9; }
+        .maint-tab.is-on { background: #ffffff; font-weight: 700; }
+        .maint-tab:focus-visible { outline: 2px solid #2f8f48; outline-offset: -3px; }
+        .maint-tab .mt-ico-taller { color: #e5484d; }
+        .maint-tab .mt-ico-notas { color: #2f8f48; }
+        .maint-tab .mt-count { color: #e5484d; font-weight: 500; font-variant-numeric: tabular-nums; }
+        .maint-pane { padding: 8px; }
+        .maint-pane[hidden] { display: none !important; }
+        .boards-layout.v2 .maint-pane .maint-age-hint {
+            display: flex; align-items: center; gap: 6px; padding: 2px 2px 8px;
+            font-size: 0.76rem; color: #4b524e; white-space: normal;
+        }
+        .boards-layout.v2 .maint-subgrid { grid-template-columns: minmax(0, 1fr) !important; gap: 10px; }
+        .boards-layout.v2 .maint-pane .notes-board { margin: 0; }
+        html.theme-dark .maint-tabs { border-color: #334155; }
+        html.theme-dark .maint-tab { background: #0f172a; color: #cbd5e1; }
+        html.theme-dark .maint-tab + .maint-tab { border-color: #334155; }
+        html.theme-dark .maint-tab:hover { background: #172033; }
+        html.theme-dark .maint-tab.is-on { background: #1e293b; color: #f1f5f9; }
+        html.theme-dark .maint-tab .mt-ico-notas { color: #4ade80; }
+        html.theme-dark .maint-tab .mt-ico-taller, html.theme-dark .maint-tab .mt-count { color: #f87171; }
         @keyframes maintPulse { 0% { box-shadow: 0 0 0 0 rgba(178, 107, 0, 0.55); } 40% { box-shadow: 0 0 0 7px rgba(178, 107, 0, 0.25); } 100% { box-shadow: 0 0 0 0 rgba(178, 107, 0, 0); } }
 
         .boards-layout.v2 .board-frame { min-height: 0; background: transparent; padding: 0; box-shadow: none; border-radius: 12px; }
@@ -2294,10 +2356,12 @@
         body.compact .boards-layout.v2 .magnet-code { font-size: 0.8rem; }
 
         @media (max-width: 1100px) {
-            .boards-layout.v2 .boards-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'izq der' 'medio medio'; }
+            .boards-layout.v2 .boards-main { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: 'izq der' 'medio medio'; }
+            .boards-layout.v2 .boards-main.maquia-mini { grid-template-columns: minmax(0, 1fr) 48px; }
         }
         @media (max-width: 760px) {
-            .boards-layout.v2 .boards-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'izq' 'der' 'medio'; }
+            .boards-layout.v2 .boards-main,
+            .boards-layout.v2 .boards-main.maquia-mini { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'izq' 'der' 'medio'; }
         }
         @media (max-width: 640px) {
             .boards-layout.v2 .maint-subgrid { grid-template-columns: 1fr; }
@@ -2867,6 +2931,212 @@
         html.theme-dark .iso-excel-box { background: #0f291e !important; border-color: #166534 !important; }
         html.theme-dark .iso-excel-info, html.theme-dark .iso-excel-info strong { color: #bbf7d0 !important; }
         html.theme-dark .iso-result { background: #12301f !important; border-color: #166534 !important; color: #bbf7d0 !important; }
+
+        /* =====================================================================
+           TEMA VISUAL «COSECHA» (solo modo claro; el modo oscuro no cambia)
+           Estilo de tablero operativo: lienzo blanco y plano, encabezado claro con título
+           ligero, columnas con franja de color y bloque de icono sólido, separadores
+           punteados y fichas blancas con contorno verde (rojo con falla, ámbar ponchado).
+           Solo cambia el aspecto: la estructura y la lógica son las mismas.
+           ===================================================================== */
+        html:not(.theme-dark) {
+            --cz-bg: #ffffff;
+            --cz-line: #e4e6e4;
+            --cz-line-2: #d5d8d5;
+            --cz-dash: #d9dcd9;
+            --cz-ink: #3d4440;
+            --cz-ink-2: #6b726e;
+            --cz-ink-3: #9aa19d;
+            --cz-green: #3aa655;
+            --cz-green-line: #9ad5a8;
+            --cz-green-soft: #f3faf5;
+            --cz-red: #e5484d;
+            --cz-red-line: #f3aeb0;
+            --cz-red-soft: #fff6f6;
+            --cz-amber: #d38b00;
+            --cz-amber-line: #f2cf7c;
+            --cz-amber-soft: #fffaf0;
+        }
+        html:not(.theme-dark) body { background: var(--cz-bg) !important; color: var(--cz-ink); }
+
+        /* ---------- Encabezado claro con título ligero ---------- */
+        html:not(.theme-dark) .app-header {
+            background: #ffffff !important;
+            color: var(--cz-ink);
+            border-bottom: 1px solid var(--cz-line);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+        }
+        html:not(.theme-dark) .header-inner { padding-top: 8px; padding-bottom: 8px; }
+        html:not(.theme-dark) .brand-title {
+            font-size: 1.55rem; font-weight: 300; letter-spacing: -0.01em; color: #4a514d; line-height: 1.05;
+        }
+        html:not(.theme-dark) .brand-eyebrow { color: var(--cz-green); font-weight: 600; letter-spacing: 0.08em; }
+        html:not(.theme-dark) .brand-subtitle { color: var(--cz-ink-2); font-size: 0.74rem; margin-top: 3px; }
+        html:not(.theme-dark) .brand-subtitle::before { content: 'Flota  ›  Pizarra de control  ›  '; color: var(--cz-ink-3); white-space: pre; }
+        @media (min-width: 900px) { html:not(.theme-dark) .brand-subtitle { display: block !important; } }
+        html:not(.theme-dark) .header-clock { border-right-color: var(--cz-line); }
+        html:not(.theme-dark) .clock-time { color: var(--cz-ink); }
+        html:not(.theme-dark) .clock-date { color: var(--cz-ink-2); }
+        html:not(.theme-dark) .app-header .btn-dark {
+            background: #ffffff; color: var(--cz-ink); border-color: var(--cz-line-2); border-radius: 3px;
+        }
+        html:not(.theme-dark) .app-header .btn-dark:hover { background: #f4f6f4; border-color: #c4c9c5; }
+        html:not(.theme-dark) .app-header .btn-primary { border-radius: 3px; background: var(--cz-green); }
+        html:not(.theme-dark) .app-header .btn-primary:hover { background: #2f8f48; }
+        html:not(.theme-dark) .app-header .badge-count { background: #eef1ef; color: var(--cz-ink); }
+        /* «Hoja al día»: legible sobre el encabezado blanco (verde = al día, ámbar = subiendo/pendiente, rojo = error) */
+        html:not(.theme-dark) .app-header .sync-pill {
+            border-radius: 3px; background: #f4f6f4; color: #3d4440; border: 1px solid #c4c9c5; font-weight: 600;
+        }
+        html:not(.theme-dark) .app-header .sync-pill:hover { filter: brightness(0.97); }
+        html:not(.theme-dark) .app-header .sync-pill.st-ok { background: #ecf8ef; color: #1d6b34; border-color: #8fd0a0; }
+        html:not(.theme-dark) .app-header .sync-pill.st-syncing,
+        html:not(.theme-dark) .app-header .sync-pill.st-pending { background: #fff6e0; color: #8a5300; border-color: #f0c869; }
+        html:not(.theme-dark) .app-header .sync-pill.st-error { background: #fdeeee; color: #b42318; border-color: #f3a9a4; }
+        html:not(.theme-dark) .app-header .sync-pill.st-syncing .sync-dot,
+        html:not(.theme-dark) .app-header .sync-pill.st-pending .sync-dot { background: #d38b00; box-shadow: 0 0 0 3px rgba(211, 139, 0, 0.22); }
+        html:not(.theme-dark) .btn-ed-lock { background: var(--cz-green) !important; color: #ffffff !important; border-color: var(--cz-green) !important; }
+        html:not(.theme-dark) .btn-ed-lock.is-open { background: #ffffff !important; color: #2f8f48 !important; border-color: var(--cz-green-line) !important; }
+
+        /* ---------- Indicadores como pestañas planas ---------- */
+        html:not(.theme-dark) .kpi-card {
+            border: 1px solid var(--cz-line) !important;
+            border-top: 3px solid #8a918d !important;
+            border-radius: 2px !important;
+            box-shadow: none !important;
+            background: #ffffff;
+        }
+        html:not(.theme-dark) .kpi-card.kpi-maquia    { border-top-color: #2f5d8a !important; }
+        html:not(.theme-dark) .kpi-card.kpi-maint     { border-top-color: #e8890c !important; }
+        html:not(.theme-dark) .kpi-card.kpi-laborando { border-top-color: var(--cz-green) !important; }
+        html:not(.theme-dark) .kpi-card.kpi-link:hover { background: #fafbfa; transform: none; }
+        html:not(.theme-dark) .kpi-label { color: var(--cz-ink-2); font-weight: 600; }
+        html:not(.theme-dark) .kpi-number { font-weight: 300 !important; color: var(--cz-ink) !important; letter-spacing: -0.02em; }
+        html:not(.theme-dark) .kpi-meter { border-radius: 0; height: 3px; }
+
+        /* ---------- Barra de búsqueda y filtros ---------- */
+        html:not(.theme-dark) .controls-bar { border-radius: 2px !important; box-shadow: none !important; border-color: var(--cz-line) !important; }
+        html:not(.theme-dark) .field-input, html:not(.theme-dark) .field-select { border-radius: 2px; border-color: var(--cz-line-2); }
+        html:not(.theme-dark) .legend-btn { border-radius: 2px !important; }
+        html:not(.theme-dark) .legend-btn.active { background: var(--cz-green) !important; border-color: var(--cz-green) !important; }
+
+        /* ---------- Columnas (pizarras): franja de color y bloque de icono sólido ---------- */
+        html:not(.theme-dark) .boards-layout.v2 .board-frame { border-radius: 0; }
+        html:not(.theme-dark) .boards-layout.v2 .board-inner {
+            border: 1px solid var(--cz-line);
+            border-top: 2px solid var(--bc);
+            border-radius: 0;
+            box-shadow: none;
+        }
+        html:not(.theme-dark) .boards-layout.v2 .board-header {
+            position: relative;
+            min-height: 34px;
+            padding: 0 8px 0 44px !important;
+            background: var(--bc-soft) !important;
+            border-bottom: 1px solid var(--cz-line);
+        }
+        html:not(.theme-dark) .boards-layout.v2 .board-header:hover { filter: none; background: color-mix(in srgb, var(--bc-soft) 82%, var(--bc)) !important; }
+        html:not(.theme-dark) .boards-layout.v2 .board-icon {
+            position: absolute; left: 0; top: 0; bottom: 0;
+            width: 34px !important; height: auto !important; border-radius: 0 !important;
+        }
+        html:not(.theme-dark) .boards-layout.v2 .board-icon svg { width: 17px; height: 17px; }
+        html:not(.theme-dark) .boards-layout.v2 .board-hd-text { text-align: center; padding: 5px 0; }
+        html:not(.theme-dark) .boards-layout.v2 .board-title-line { justify-content: center; }
+        html:not(.theme-dark) .boards-layout.v2 .board-title {
+            color: #3a403c; font-weight: 400; font-size: 0.98rem !important; letter-spacing: 0;
+        }
+        html:not(.theme-dark) .boards-layout.v2 .board-subtitle { color: var(--cz-ink-2); font-weight: 400; font-size: 0.64rem; }
+        html:not(.theme-dark) .boards-layout.v2 .board-counter {
+            background: #ffffff !important; color: var(--bc); border: 1px solid var(--bc);
+            border-radius: 2px; font-weight: 600; font-size: 0.82rem; padding: 1px 8px; min-width: 32px;
+        }
+        html:not(.theme-dark) .boards-layout.v2 .board-alert { border-radius: 2px; font-weight: 600; }
+        html:not(.theme-dark) .boards-layout.v2 .board-add { border-radius: 2px; width: 26px; height: 26px; font-weight: 600; }
+        html:not(.theme-dark) .boards-layout.v2 .board-surface { background: #ffffff !important; padding: 10px !important; }
+        html:not(.theme-dark) .boards-layout.v2 .board-surface.drag-over {
+            background: repeating-linear-gradient(-45deg, var(--bc-soft), var(--bc-soft) 8px, #ffffff 8px, #ffffff 16px) !important;
+        }
+        html:not(.theme-dark) .boards-layout.v2 .board-empty { border-radius: 0; border-color: var(--cz-dash); background: transparent; }
+
+        /* Grupos (por tipo o frente) separados con línea punteada, como las filas del tablero */
+        html:not(.theme-dark) .boards-layout.v2 .type-group + .type-group {
+            border-top: 1px dashed var(--cz-dash); margin-top: 8px; padding-top: 8px;
+        }
+        html:not(.theme-dark) .boards-layout.v2 .type-group-label { color: var(--cz-ink-2) !important; font-weight: 500; }
+
+        /* Área de mantenimiento: contenedor blanco con franja gris como la columna «Frente» */
+        html:not(.theme-dark) .boards-layout.v2 .maint-group {
+            background: #fbfbfb; border: 1px solid var(--cz-line); border-radius: 0; padding: 0 8px 8px;
+        }
+        html:not(.theme-dark) .boards-layout.v2 .maint-group-header {
+            margin: 0 -8px; padding: 0 10px 0 0; min-height: 34px;
+            background: #f2f3f2; border-bottom: 1px solid var(--cz-line); border-top: 2px solid #8a918d;
+        }
+        html:not(.theme-dark) .boards-layout.v2 .maint-group-header { flex-wrap: nowrap; }
+        html:not(.theme-dark) .boards-layout.v2 .maint-group-meta { flex-wrap: nowrap; min-width: 0; }
+        html:not(.theme-dark) .boards-layout.v2 .maint-age-hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        html:not(.theme-dark) .boards-layout.v2 .maint-group-title { font-weight: 400; font-size: 0.98rem; color: #3a403c; gap: 10px; flex: none; }
+        html:not(.theme-dark) .boards-layout.v2 .maint-group .board-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.92rem !important; }
+        html:not(.theme-dark) .boards-layout.v2 .maint-group .board-title-line { flex-wrap: nowrap; min-width: 0; }
+        html:not(.theme-dark) .boards-layout.v2 .maint-indicator {
+            width: 34px; height: 34px; border-radius: 0; background: #8a918d;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: center; background-size: 17px 17px;
+        }
+        html:not(.theme-dark) .boards-layout.v2 .maint-counter-pill { border-radius: 2px; font-weight: 600; white-space: nowrap; flex: none; }
+        html:not(.theme-dark) .boards-toolbar .link-btn { color: #2f8f48; }
+
+        /* ---------- Fichas: blancas con contorno de color ---------- */
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet,
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet:not(.has-repair) {
+            background: #ffffff !important;
+            border: 1px solid var(--cz-green-line) !important;
+            border-radius: 2px !important;
+            box-shadow: none !important;
+            height: 32px;
+            padding: 0 6px !important;
+        }
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet:hover {
+            background: var(--cz-green-soft) !important; border-color: var(--cz-green) !important; transform: none;
+        }
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet .magnet-stripe { display: none; }
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet .tico { color: var(--cz-green); }
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet .magnet-code { color: var(--cz-green); font-weight: 500; letter-spacing: 0.02em; }
+        html:not(.theme-dark) .boards-layout.v2 .magnet-top { gap: 6px; }
+        html:not(.theme-dark) .boards-layout.v2 .magnet-top .tico { width: 22px !important; height: 22px !important; }
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet.code-long .magnet-top .tico { width: 18px !important; height: 18px !important; }
+
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet.has-repair {
+            background: var(--cz-red-soft) !important; border-color: var(--cz-red-line) !important;
+        }
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet.has-repair:hover { background: #ffecec !important; border-color: var(--cz-red) !important; }
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet.has-repair .tico,
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet.has-repair .magnet-code { color: var(--cz-red); }
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet.has-repair.sev-alta { border: 2px solid var(--cz-red) !important; }
+
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet.has-repair.rep-tire {
+            background: var(--cz-amber-soft) !important; border-color: var(--cz-amber-line) !important;
+        }
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet.has-repair.rep-tire:hover { background: #fff4dc !important; border-color: var(--cz-amber) !important; }
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet.has-repair.rep-tire .tico,
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet.has-repair.rep-tire .magnet-code { color: var(--cz-amber); }
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet.has-repair.rep-tire.sev-alta { border: 2px solid var(--cz-amber) !important; }
+
+        html:not(.theme-dark) .tico-badge { box-shadow: 0 0 0 1.5px #ffffff; }
+        html:not(.theme-dark) .boards-layout.v2 .code-magnet.is-selected { outline: 2px solid #2563eb; outline-offset: 1px; }
+
+        /* Notas y ventanas: esquinas rectas a juego con el tablero */
+        html:not(.theme-dark) .notes-board .board-inner { border-top-width: 2px; }
+        html:not(.theme-dark) .note-card { border-radius: 2px; }
+        html:not(.theme-dark) .modal-card { border-radius: 4px; }
+
+        @media (max-width: 600px) {
+            html:not(.theme-dark) .brand-title { font-size: 1.15rem; }
+            html:not(.theme-dark) .brand-subtitle::before { content: none; }
+            html:not(.theme-dark) .boards-layout.v2 .code-magnet { height: 36px; }
+            html:not(.theme-dark) .boards-layout.v2 .magnet-top .tico { width: 18px !important; height: 18px !important; }
+        }
     </style>
 </head>
 <body>
@@ -4439,7 +4709,7 @@
                PREFERENCIAS DE VISTA (agrupar por tipo / compacta)
                ----------------------------------------------------------------- */
             // order: 'code' (sin agrupar) | 'type' (agrupar por tipo) | 'frente' (agrupar por frente)
-            var prefs = { order: 'code', compact: false, collapsed: {} };
+            var prefs = { order: 'code', compact: false, collapsed: {}, maquiaMini: false, maintTab: 'taller' };
 
             function loadPrefs() {
                 try {
@@ -4448,6 +4718,8 @@
                         ? p.order
                         : (p.group ? 'type' : 'code'); // compatibilidad con la opción anterior
                     prefs.compact = !!p.compact;
+                    prefs.maquiaMini = p.maquiaMini === true;   // Maquia contraída de lado
+                    prefs.maintTab = p.maintTab === 'notas' ? 'notas' : 'taller';   // pestaña del panel de mantenimiento
                     // Pizarras contraídas (solo ids de pizarras que existen)
                     prefs.collapsed = {};
                     if (p.collapsed && typeof p.collapsed === 'object') {
@@ -5655,6 +5927,7 @@
                         // Una pizarra contraída se abre sola al arrastrar un equipo sobre su encabezado
                         var head = surface.closest('.board-frame').querySelector('.board-header');
                         head.addEventListener('dragenter', function (e) {
+                            if (boardCfg.id === 'Maquia' && prefs.maquiaMini) { e.preventDefault(); setMaquiaMini(false); }
                             if (!prefs.collapsed[boardCfg.id]) return;
                             e.preventDefault();
                             setBoardCollapsed(boardCfg.id, false);
@@ -5740,6 +6013,7 @@
                                 '<span class="board-alert alert-late" id="late-' + did + '" hidden title="Equipos con demora prolongada"></span>' +
                                 '<span class="board-counter" id="count-' + did + '">0</span>' +
                                 '<button type="button" class="board-add" data-board="' + escapeHTML(b.id) + '" aria-label="Agregar equipo a ' + escapeHTML(b.title) + '" title="Agregar equipo aquí">+</button>' +
+                                (b.id === 'Maquia' ? '<button type="button" class="board-hcollapse" aria-pressed="false" aria-label="Contraer Maquia hacia un lado" title="Contraer Maquia hacia un lado (más espacio para Laborando)">⇥</button>' : '') +
                                 '<span class="board-chev" aria-hidden="true">▾</span>' +
                             '</div>' +
                         '</div>' +
@@ -5768,17 +6042,25 @@
                 var maint = document.createElement('div');
                 maint.className = 'maint-group';
                 maint.id = 'maintGroup';
+                // Panel con pestañas: Taller (R2, Llanta, RYMMA y NIMAC, una debajo de otra) y Notas
                 maint.innerHTML =
-                    '<div class="maint-group-header">' +
-                        '<div class="maint-group-title"><span class="maint-indicator" aria-hidden="true"></span><span>Área de mantenimiento / taller</span></div>' +
-                        '<div class="maint-group-meta">' +
-                            '<span class="maint-age-hint" title="Reloj en la ficha = equipo con demora prolongada"><span class="age-key" aria-hidden="true">' + ICONO_RELOJ + '</span>Demora: R2 y Llanta &gt;24 h · RYMMA y NIMAC &gt;72 h</span>' +
-                            '<span class="maint-counter-pill" id="count-MaintGroup">0 en total</span>' +
-                        '</div>' +
+                    '<div class="maint-tabs" role="tablist" aria-label="Mantenimiento y notas">' +
+                        '<button type="button" class="maint-tab" role="tab" id="tabTaller" data-tab="taller" aria-controls="paneTaller">' +
+                            '<svg class="mt-ico mt-ico-taller" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/><path d="m3 3 6 6M4.5 7.5 7.5 4.5"/></svg>' +
+                            '<span class="mt-label">Taller <span class="mt-count" id="count-MaintGroup">(0)</span></span>' +
+                        '</button>' +
+                        '<button type="button" class="maint-tab" role="tab" id="tabNotas" data-tab="notas" aria-controls="paneNotas">' +
+                            '<svg class="mt-ico mt-ico-notas" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.862 4.487 19.5 7.125M4.5 19.5l3.75-.75L19.5 7.5a1.875 1.875 0 0 0-2.652-2.652L5.625 16.073 4.5 19.5Z"/></svg>' +
+                            '<span class="mt-label">Notas <span class="mt-count" id="count-NotasTab">(0)</span></span>' +
+                        '</button>' +
                     '</div>' +
-                    '<div class="maint-subgrid"></div>';
+                    '<div class="maint-pane" id="paneTaller" role="tabpanel" aria-labelledby="tabTaller">' +
+                        '<div class="maint-age-hint" title="Reloj en la ficha = equipo con demora prolongada"><span class="age-key" aria-hidden="true">' + ICONO_RELOJ + '</span>Demora: R2 y Llanta &gt;24 h · RYMMA y NIMAC &gt;72 h</div>' +
+                        '<div class="maint-subgrid"></div>' +
+                    '</div>' +
+                    '<div class="maint-pane" id="paneNotas" role="tabpanel" aria-labelledby="tabNotas"></div>';
                 var sub = maint.querySelector('.maint-subgrid');
-                // Maquia a la izquierda · mantenimiento en medio · Laborando a la derecha
+                // Laborando a la izquierda · mantenimiento en medio · Maquia a la derecha
                 // Mantenimiento: R2 y Llanta arriba; Taller RYMMA y Taller NIMAC debajo
                 var MAINT_ORDER = ['R2', 'Llanta', 'Taller RYMMA', 'Taller NIMAC'];
                 var maintBoards = BOARDS.filter(function (b) { return b.maint; }).sort(function (a, b) {
@@ -5786,11 +6068,21 @@
                     return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
                 });
                 maintBoards.forEach(function (b) { sub.appendChild(makeBoardFrame(b)); });
-                maint.appendChild(makeNotesBoardDom());
-                BOARDS.forEach(function (b) {
-                    if (b.maint) return;
+                maint.querySelector('#paneNotas').appendChild(makeNotesBoardDom());
+                maint.querySelector('.maint-tabs').addEventListener('click', function (e) {
+                    var t = e.target.closest('.maint-tab');
+                    if (t) setMaintTab(t.getAttribute('data-tab'));
+                });
+                // Al arrastrar un equipo sobre la pestaña Taller, se abre para poder soltarlo
+                maint.querySelector('#tabTaller').addEventListener('dragenter', function (e) { e.preventDefault(); setMaintTab('taller'); });
+                maint.querySelector('#tabTaller').addEventListener('dragover', function (e) { e.preventDefault(); });
+                // En el orden en que se ven (también para el teclado y los lectores de pantalla)
+                var principales = BOARDS.filter(function (b) { return !b.maint; }).sort(function (a, b) {
+                    return (a.id === 'Laborando' ? 0 : 1) - (b.id === 'Laborando' ? 0 : 1);
+                });
+                principales.forEach(function (b) {
                     var fr = makeBoardFrame(b);
-                    fr.classList.add(b.id === 'Laborando' ? 'col-right' : 'col-left');
+                    fr.classList.add(b.id === 'Laborando' ? 'col-left' : 'col-right');
                     main.appendChild(fr);
                 });
                 main.insertBefore(maint, main.querySelector('.col-right'));
@@ -5807,16 +6099,26 @@
                         sel.value = bAttr;
                         return;
                     }
+                    if (e.target.closest('.board-hcollapse')) {
+                        e.stopPropagation();
+                        setMaquiaMini(!prefs.maquiaMini);
+                        return;
+                    }
                     var head = e.target.closest('.board-header');
                     if (head) {
-                        var id = head.closest('.board-frame').getAttribute('data-board');
+                        var frameEl = head.closest('.board-frame');
+                        var id = frameEl.getAttribute('data-board');
+                        // En la franja angosta, tocar el encabezado vuelve a abrir Maquia
+                        if (frameEl.classList.contains('h-mini')) { setMaquiaMini(false); return; }
                         setBoardCollapsed(id, !prefs.collapsed[id]);
                     }
                 });
                 root.addEventListener('keydown', function (e) {
                     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('board-header')) {
                         e.preventDefault();
-                        var id = e.target.closest('.board-frame').getAttribute('data-board');
+                        var frameK = e.target.closest('.board-frame');
+                        if (frameK.classList.contains('h-mini')) { setMaquiaMini(false); return; }
+                        var id = frameK.getAttribute('data-board');
                         setBoardCollapsed(id, !prefs.collapsed[id]);
                     }
                 });
@@ -5842,6 +6144,36 @@
                     frame.classList.toggle('collapsed', c);
                     frame.querySelector('.board-header').setAttribute('aria-expanded', c ? 'false' : 'true');
                 });
+                // Maquia de lado (se abre sola mientras una búsqueda encuentre equipos en ella)
+                var mq = document.getElementById('frame-' + boardDomId('Maquia'));
+                if (mq) {
+                    var mini = !!prefs.maquiaMini && !withMatches['Maquia'];
+                    mq.classList.toggle('h-mini', mini);
+                    var mainEl = mq.closest('.boards-main');
+                    if (mainEl) mainEl.classList.toggle('maquia-mini', mini);
+                    var hb = mq.querySelector('.board-hcollapse');
+                    if (hb) {
+                        hb.textContent = mini ? '⇤' : '⇥';
+                        hb.setAttribute('aria-pressed', mini ? 'true' : 'false');
+                        hb.setAttribute('aria-label', mini ? 'Expandir Maquia' : 'Contraer Maquia hacia un lado');
+                        hb.title = mini ? 'Expandir Maquia' : 'Contraer Maquia hacia un lado (más espacio para Laborando)';
+                    }
+                    mq.querySelector('.board-header').title = mini ? 'Toca para expandir Maquia' : 'Toca el encabezado para contraer o expandir';
+                }
+                // Pestaña visible: la elegida, salvo que una búsqueda encuentre equipos en el taller
+                var tabT = document.getElementById('tabTaller');
+                if (tabT) {
+                    var hayEnTaller = BOARDS.some(function (b) { return b.maint && withMatches[b.id]; });
+                    var tab = (prefs.maintTab === 'notas' && !hayEnTaller) ? 'notas' : 'taller';
+                    [['taller', 'tabTaller', 'paneTaller'], ['notas', 'tabNotas', 'paneNotas']].forEach(function (x) {
+                        var on = x[0] === tab;
+                        var tb = document.getElementById(x[1]);
+                        tb.classList.toggle('is-on', on);
+                        tb.setAttribute('aria-selected', on ? 'true' : 'false');
+                        tb.tabIndex = on ? 0 : -1;
+                        document.getElementById(x[2]).hidden = !on;
+                    });
+                }
                 var nf = document.getElementById('frame-Notas');
                 if (nf) {
                     var nc = !!prefs.collapsed['Notas'];
@@ -5852,6 +6184,18 @@
 
             function setBoardCollapsed(id, collapsed) {
                 if (collapsed) prefs.collapsed[id] = true; else delete prefs.collapsed[id];
+                savePrefs();
+                applyCollapsed();
+            }
+
+            function setMaintTab(tab) {
+                prefs.maintTab = tab === 'notas' ? 'notas' : 'taller';
+                savePrefs();
+                applyCollapsed();
+            }
+
+            function setMaquiaMini(on) {
+                prefs.maquiaMini = !!on;
                 savePrefs();
                 applyCollapsed();
             }
@@ -5867,9 +6211,12 @@
             function goToBoard(id) {
                 var el;
                 if (id === 'maint') {
+                    setMaintTab('taller');
                     el = document.getElementById('maintGroup');
                 } else {
+                    if (esMantenimiento(id) && prefs.maintTab !== 'taller') setMaintTab('taller');
                     if (prefs.collapsed[id]) setBoardCollapsed(id, false);
+                    if (id === 'Maquia' && prefs.maquiaMini) setMaquiaMini(false);
                     el = document.getElementById('frame-' + boardDomId(id));
                 }
                 if (!el) return;
@@ -6007,8 +6354,8 @@
                 updateFiltersToggle();
 
                 document.getElementById('count-MaintGroup').textContent = (hasFilters && maintVisible !== maintTotal)
-                    ? (maintVisible + '/' + maintTotal + ' en total')
-                    : (maintVisible + ' en total');
+                    ? ('(' + maintVisible + '/' + maintTotal + ')')
+                    : ('(' + maintVisible + ')');
             }
 
             /* -----------------------------------------------------------------
@@ -10356,6 +10703,7 @@
 
             function openNoteComposer(noteObj) {
                 if (!guardEdit()) return;
+                if (prefs.maintTab !== 'notas') setMaintTab('notas');
                 if (prefs.collapsed['Notas']) setBoardCollapsed('Notas', false);
                 var comp = document.getElementById('notesComposer');
                 var inp = document.getElementById('noteInput');
@@ -10441,6 +10789,11 @@
                 var active = state.notes.filter(function (n) { return !n.done; }).length;
                 var urg = state.notes.filter(function (n) { return !n.done && n.kind === 'urgente'; }).length;
                 if (cntEl) cntEl.textContent = String(active);
+                var tabCnt = document.getElementById('count-NotasTab');
+                if (tabCnt) {
+                    tabCnt.textContent = '(' + active + ')';
+                    document.getElementById('tabNotas').title = active + ' nota' + (active === 1 ? '' : 's') + ' abierta' + (active === 1 ? '' : 's') + (urg ? ' · ' + urg + ' urgente' + (urg === 1 ? '' : 's') : '');
+                }
                 if (urgEl) { urgEl.hidden = !urg; urgEl.textContent = '⚠ ' + urg; }
                 if (!state.notes.length) {
                     wrap.innerHTML = '<div class="board-empty"><strong>Sin notas registradas</strong><span>Pulsa «+» para dejar un aviso de turno o pendiente</span></div>';
