@@ -2223,6 +2223,105 @@
             .boards-layout.v2 .maquia-mini .board-frame.h-mini .board-counter { min-width: 0; padding: 2px 5px; font-size: 0.78rem; }
         }
         @media (max-width: 760px) { .board-hcollapse { display: none; } }
+        /* Maquia: el encabezado la contrae de lado, no hay contracción vertical */
+        #frame-Maquia .board-chev { display: none; }
+        /* Etiqueta de frente destacada (pizarras agrupadas por frente) */
+        .boards-layout.v2 .type-group-label.fr-head,
+        html:not(.theme-dark) .boards-layout.v2 .type-group-label.fr-head {
+            display: flex !important; align-items: center; gap: 10px; width: 100% !important;
+            margin: 0 0 7px; padding: 6px 10px; border: none; border-left: 4px solid var(--bc); border-radius: 2px;
+            background: var(--bc-soft); background: color-mix(in srgb, var(--bc) 6%, #ffffff); color: #1f2a24 !important; text-align: left; cursor: pointer;
+            text-transform: none; letter-spacing: 0; font: inherit;
+        }
+        .fr-head-name { font-size: 0.95rem; font-weight: 800; letter-spacing: 0.01em; color: #1f2a24; }
+        .fr-head-count {
+            font-size: 0.72rem; font-weight: 700; color: #ffffff; background: var(--bc);
+            padding: 1px 8px; border-radius: 999px; font-variant-numeric: tabular-nums;
+        }
+        .fr-head-sort { margin-left: auto; font-size: 0.72rem; font-weight: 600; color: var(--bc); opacity: 0; transition: opacity 0.12s ease; }
+        .fr-head:hover .fr-head-sort, .fr-head:focus-visible .fr-head-sort { opacity: 1; }
+        @media (hover: none) { .fr-head-sort { display: none; } }
+        .fr-head:hover { filter: brightness(0.97); }
+        .fr-head:focus-visible { outline: 2px solid var(--bc); outline-offset: 1px; }
+        html:not(.theme-dark) .boards-layout.v2 .type-group[data-frente] + .type-group { border-top: none; margin-top: 12px; padding-top: 0; }
+        html.theme-dark .boards-layout.v2 .type-group-label.fr-head { background: color-mix(in srgb, var(--bc) 10%, #0f172a); color: #f1f5f9 !important; }
+        html.theme-dark .fr-head-name { color: #f1f5f9; }
+
+        /* Ventana «Ordenar frentes» */
+        .fro-card { max-width: 680px; }
+        .fro-body { padding-top: 10px; }
+        .fro-help { font-size: 0.85rem; color: #4b524e; margin: 0 0 10px; }
+        .fro-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .fro-tools .btn { min-height: 32px; padding: 5px 10px; font-size: 0.82rem; }
+        .fro-list { list-style: none; margin: 0; padding: 0 4px 0 0; max-height: min(52vh, 440px); overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+        .fro-row {
+            display: flex; align-items: center; gap: 12px; padding: 9px 12px;
+            border: 1px solid #dde2df; border-radius: 6px; background: #f8f9f8; cursor: grab;
+        }
+        .fro-row:focus-visible { outline: 2px solid #2f8f48; outline-offset: 1px; }
+        .fro-row.is-moved { border-color: #1d4d33; box-shadow: 0 0 0 1px #1d4d33; background: #ffffff; }
+        .fro-row.is-dragging { opacity: 0.45; }
+        .fro-row.drop-before { box-shadow: inset 0 3px 0 #2f8f48; }
+        .fro-row.drop-after { box-shadow: inset 0 -3px 0 #2f8f48; }
+        .fro-grip { color: #9aa19d; font-size: 1rem; }
+        .fro-pos {
+            width: 26px; height: 26px; border-radius: 999px; background: #e9ecea; color: #4b524e;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; flex: none;
+        }
+        .fro-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .fro-txt b { font-size: 0.95rem; color: #1f2a24; }
+        .fro-txt small { font-size: 0.76rem; color: #6b726e; }
+        .fro-btn {
+            width: 32px; height: 30px; border-radius: 5px; border: 1px solid #cfd5d1; background: #ffffff;
+            color: #1f2a24; font-size: 0.8rem; cursor: pointer; flex: none;
+        }
+        .fro-btn:hover:not([disabled]) { border-color: #2f8f48; color: #2f8f48; }
+        .fro-btn[disabled] { opacity: 0.35; cursor: default; }
+        #btnFrOrderApply { background: #1d4d33; border-color: #1d4d33; }
+        .fro-open-btn { white-space: nowrap; }
+        html.theme-dark .fro-help, html.theme-dark .fro-txt small { color: #94a3b8; }
+        html.theme-dark .fro-row { background: #0f172a; border-color: #334155; }
+        html.theme-dark .fro-row.is-moved { background: #172033; border-color: #4ade80; box-shadow: 0 0 0 1px #4ade80; }
+        html.theme-dark .fro-txt b { color: #f1f5f9; }
+        html.theme-dark .fro-pos { background: #1e293b; color: #cbd5e1; }
+        html.theme-dark .fro-btn { background: #1e293b; border-color: #475569; color: #e2e8f0; }
+        .order-menu-sep { height: 1px; background: #e4e6e4; margin: 4px 2px; }
+        html.theme-dark .order-menu-sep { background: #334155; }
+        @media (max-width: 540px) {
+            .fro-row { gap: 8px; padding: 8px; }
+            .fro-grip { display: none; }
+            .fro-btn { width: 38px; height: 36px; }
+        }
+        /* Botón ⇅ de orden en cada pizarra y su menú */
+        .board-sort {
+            width: 26px; height: 26px; border-radius: 6px; flex: none;
+            border: 1px solid transparent; background: transparent; color: var(--bc);
+            font-size: 0.95rem; font-weight: 700; line-height: 1; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .board-sort:hover { border-color: var(--bc); background: #ffffff; }
+        .board-sort.is-custom { background: var(--bc); color: #ffffff; border-color: var(--bc); }
+        .boards-layout.v2 .maquia-mini .board-frame.h-mini .board-sort { display: none !important; }
+        .order-menu {
+            position: absolute; z-index: 1200; min-width: 220px; padding: 4px;
+            background: #ffffff; border: 1px solid #d5d8d5; border-radius: 4px;
+            box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.35);
+        }
+        .order-menu-title { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #6b726e; padding: 6px 8px 4px; }
+        .order-menu button {
+            display: flex; align-items: center; gap: 6px; width: 100%; text-align: left;
+            padding: 7px 8px; border-radius: 3px; font-size: 0.84rem; color: #3d4440; background: transparent;
+        }
+        .order-menu button:hover, .order-menu button:focus-visible { background: #f1f4f2; outline: none; }
+        .order-menu button.is-on { font-weight: 700; color: #1d6b34; }
+        .order-menu .om-check { width: 14px; flex: none; color: #2f8f48; }
+        html.theme-dark .board-sort:hover { background: transparent; }
+        html.theme-dark .order-menu { background: #1e293b; border-color: #334155; }
+        html.theme-dark .order-menu-title { color: #94a3b8; }
+        html.theme-dark .order-menu button { color: #e2e8f0; }
+        html.theme-dark .order-menu button:hover, html.theme-dark .order-menu button:focus-visible { background: #273449; }
+        html.theme-dark .order-menu button.is-on { color: #86efac; }
+        @media (max-width: 540px) { .board-sort { width: 32px; height: 32px; } }
         .boards-layout.v2 .boards-main > .col-left { grid-area: izq; min-width: 0; }
         .boards-layout.v2 .boards-main > .maint-group { grid-area: medio; min-width: 0; }
         .boards-layout.v2 .boards-main > .col-right { grid-area: der; min-width: 0; }
@@ -3659,6 +3758,30 @@
     <!-- =========================================================================
          MODAL: GESTIÓN DE FRENTES
          ========================================================================= -->
+    <div id="frOrderModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="frOrderTitle">
+        <div class="modal-card fro-card">
+            <div class="modal-header">
+                <div>
+                    <h2 id="frOrderTitle" class="modal-title">Ordenar frentes</h2>
+                </div>
+                <button id="btnFrOrderClose" type="button" class="modal-close" aria-label="Cerrar">✕</button>
+            </div>
+            <div class="modal-body fro-body">
+                <p class="fro-help">Arrastra o usa ▲ ▼ para elegir el orden. Se aplica en las pizarras agrupadas por frente, en los filtros y en los formularios, y llega a todos los dispositivos.</p>
+                <div class="fro-tools">
+                    <button type="button" class="btn btn-secondary" data-fro="az">A–Z (natural)</button>
+                    <button type="button" class="btn btn-secondary" data-fro="mas">Más equipos primero</button>
+                    <button type="button" class="btn btn-secondary" data-fro="original">Restablecer original</button>
+                </div>
+                <ol id="frOrderList" class="fro-list" aria-label="Orden de los frentes"></ol>
+            </div>
+            <div class="modal-footer modal-footer-end">
+                <button id="btnFrOrderCancel" type="button" class="btn btn-secondary">Cancelar</button>
+                <button id="btnFrOrderApply" type="button" class="btn btn-primary">Aplicar orden</button>
+            </div>
+        </div>
+    </div>
+
     <div id="frentesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="frentesModalTitle">
         <div class="modal-card">
             <div class="modal-header modal-header-soft">
@@ -4606,6 +4729,149 @@
                 setFrentesOrder(list);
             }
 
+            /* -----------------------------------------------------------------
+               VENTANA «ORDENAR FRENTES» (arrastrar o ▲ ▼; se aplica al tocar «Aplicar orden»)
+               ----------------------------------------------------------------- */
+            var froDraft = [];
+            var froBoard = 'Laborando';
+            var froMarcado = '';
+            var froArrastrado = '';
+            function froConteos() {
+                var enPizarra = Object.create(null), total = Object.create(null);
+                state.equipment.forEach(function (e) {
+                    var f = e.family || '';
+                    total[f] = (total[f] || 0) + 1;
+                    if (e.board === froBoard) enPizarra[f] = (enPizarra[f] || 0) + 1;
+                });
+                return { pizarra: enPizarra, total: total };
+            }
+            function openFrenteOrderModal(boardId) {
+                if (!guardEdit()) return;
+                froBoard = boardId || 'Laborando';
+                froDraft = FRENTES.slice();
+                froMarcado = '';
+                renderFrenteOrderList();
+                document.getElementById('frOrderModal').classList.add('open');
+                var first = document.querySelector('#frOrderList .fro-row');
+                if (first) first.focus();
+            }
+            function closeFrenteOrderModal() {
+                document.getElementById('frOrderModal').classList.remove('open');
+            }
+            function renderFrenteOrderList() {
+                var c = froConteos();
+                var ol = document.getElementById('frOrderList');
+                ol.innerHTML = froDraft.map(function (n, i) {
+                    var np = c.pizarra[n] || 0, nt = c.total[n] || 0;
+                    return '<li class="fro-row' + (n === froMarcado ? ' is-moved' : '') + '" draggable="true" tabindex="0" data-name="' + escapeHTML(n) + '">' +
+                        '<span class="fro-grip" aria-hidden="true">⠿</span>' +
+                        '<span class="fro-pos">' + (i + 1) + '</span>' +
+                        '<span class="fro-txt"><b>' + escapeHTML(n) + '</b><small>' + np + ' equipo' + (np === 1 ? '' : 's') + ' en ' + escapeHTML(froBoard) +
+                            (nt !== np ? ' · ' + nt + ' en total' : '') + '</small></span>' +
+                        '<button type="button" class="fro-btn" data-dir="-1" aria-label="Subir ' + escapeHTML(n) + '"' + (i === 0 ? ' disabled' : '') + '>▲</button>' +
+                        '<button type="button" class="fro-btn" data-dir="1" aria-label="Bajar ' + escapeHTML(n) + '"' + (i === froDraft.length - 1 ? ' disabled' : '') + '>▼</button>' +
+                    '</li>';
+                }).join('');
+            }
+            function froMover(name, nuevoIdx) {
+                var i = froDraft.indexOf(name);
+                if (i === -1) return;
+                nuevoIdx = Math.max(0, Math.min(froDraft.length - 1, nuevoIdx));
+                froDraft.splice(i, 1);
+                froDraft.splice(nuevoIdx, 0, name);
+                froMarcado = name;
+                renderFrenteOrderList();
+            }
+            function froRowByName(name) {
+                return [].filter.call(document.querySelectorAll('#frOrderList .fro-row'), function (r) { return r.getAttribute('data-name') === name; })[0];
+            }
+            function setupFrenteOrderModal() {
+                var modal = document.getElementById('frOrderModal');
+                var ol = document.getElementById('frOrderList');
+                document.getElementById('btnFrOrderClose').addEventListener('click', closeFrenteOrderModal);
+                document.getElementById('btnFrOrderCancel').addEventListener('click', closeFrenteOrderModal);
+                modal.addEventListener('click', function (e) { if (e.target === modal) closeFrenteOrderModal(); });
+                document.getElementById('btnFrOrderApply').addEventListener('click', function () {
+                    setFrentesOrder(froDraft);
+                    populateFamilyOptions();
+                    updateFamilySelect();
+                    renderBoards();
+                    closeFrenteOrderModal();
+                    showToast('Orden de los frentes aplicado');
+                });
+                modal.querySelector('.fro-tools').addEventListener('click', function (e) {
+                    var b = e.target.closest('[data-fro]');
+                    if (!b) return;
+                    var op = b.getAttribute('data-fro');
+                    froMarcado = '';
+                    if (op === 'az') {
+                        froDraft.sort(function (a, b2) { return a.localeCompare(b2, 'es', { numeric: true, sensitivity: 'base' }); });
+                    } else if (op === 'mas') {
+                        var c = froConteos(), antes = froDraft.slice();
+                        froDraft.sort(function (a, b2) {
+                            return ((c.pizarra[b2] || 0) - (c.pizarra[a] || 0)) || ((c.total[b2] || 0) - (c.total[a] || 0)) || (antes.indexOf(a) - antes.indexOf(b2));
+                        });
+                    } else if (op === 'original') {
+                        var def = FRENTES_BASE.filter(function (n) { return hiddenBaseFrentes.indexOf(n) === -1; }).concat(customFrentes);
+                        froDraft = def.filter(function (n) { return FRENTES.indexOf(n) !== -1; })
+                            .concat(FRENTES.filter(function (n) { return def.indexOf(n) === -1; }));
+                    }
+                    renderFrenteOrderList();
+                });
+                ol.addEventListener('click', function (e) {
+                    var b = e.target.closest('.fro-btn');
+                    if (!b || b.disabled) return;
+                    var name = b.closest('.fro-row').getAttribute('data-name');
+                    var dir = parseInt(b.getAttribute('data-dir'), 10);
+                    froMover(name, froDraft.indexOf(name) + dir);
+                    var r = froRowByName(name);
+                    if (r) {
+                        var nb = r.querySelector('.fro-btn[data-dir="' + dir + '"]:not([disabled])') || r.querySelector('.fro-btn:not([disabled])');
+                        if (nb) nb.focus();
+                        try { r.scrollIntoView({ block: 'nearest' }); } catch (x) {}
+                    }
+                });
+                // Teclado: Alt + ↑/↓ mueve la fila enfocada
+                ol.addEventListener('keydown', function (e) {
+                    var r = e.target.closest('.fro-row');
+                    if (!r || !e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+                    e.preventDefault();
+                    var name = r.getAttribute('data-name');
+                    froMover(name, froDraft.indexOf(name) + (e.key === 'ArrowUp' ? -1 : 1));
+                    var nr = froRowByName(name);
+                    if (nr) nr.focus();
+                });
+                // Arrastrar y soltar
+                ol.addEventListener('dragstart', function (e) {
+                    var r = e.target.closest('.fro-row');
+                    if (!r) return;
+                    froArrastrado = r.getAttribute('data-name');
+                    r.classList.add('is-dragging');
+                    try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', froArrastrado); } catch (x) {}
+                });
+                ol.addEventListener('dragover', function (e) {
+                    if (!froArrastrado) return;
+                    e.preventDefault();
+                    var r = e.target.closest('.fro-row');
+                    [].forEach.call(ol.querySelectorAll('.drop-before, .drop-after'), function (x) { x.classList.remove('drop-before', 'drop-after'); });
+                    if (!r || r.getAttribute('data-name') === froArrastrado) return;
+                    var box = r.getBoundingClientRect();
+                    r.classList.add(e.clientY < box.top + box.height / 2 ? 'drop-before' : 'drop-after');
+                });
+                ol.addEventListener('drop', function (e) {
+                    e.preventDefault();
+                    var r = e.target.closest('.fro-row');
+                    var name = froArrastrado;
+                    froArrastrado = '';
+                    if (!r || !name || r.getAttribute('data-name') === name) { renderFrenteOrderList(); return; }
+                    var antes = r.classList.contains('drop-before');
+                    var sinEl = froDraft.filter(function (n) { return n !== name; });
+                    var t = sinEl.indexOf(r.getAttribute('data-name')) + (antes ? 0 : 1);
+                    froMover(name, t);
+                });
+                ol.addEventListener('dragend', function () { froArrastrado = ''; renderFrenteOrderList(); });
+            }
+
             function sortFrentesAZ() {
                 setFrentesOrder(FRENTES.slice().sort(function (a, b) {
                     return a.localeCompare(b, 'es', { numeric: true, sensitivity: 'base' });
@@ -4709,14 +4975,102 @@
                PREFERENCIAS DE VISTA (agrupar por tipo / compacta)
                ----------------------------------------------------------------- */
             // order: 'code' (sin agrupar) | 'type' (agrupar por tipo) | 'frente' (agrupar por frente)
-            var prefs = { order: 'code', compact: false, collapsed: {}, maquiaMini: false, maintTab: 'taller' };
+            var prefs = { order: 'code', compact: false, collapsed: {}, maquiaMini: false, maintTab: 'taller', boardOrder: {} };
+
+            // Órdenes posibles de una pizarra
+            var ORDER_OPTIONS = [
+                ['code', 'Código (A → Z)'],
+                ['code-desc', 'Código (Z → A)'],
+                ['type', 'Tipo de vehículo'],
+                ['frente', 'Frente'],
+                ['oldest', 'Más tiempo en la pizarra'],
+                ['newest', 'Llegada más reciente']
+            ];
+            var ORDER_KEYS = ORDER_OPTIONS.map(function (o) { return o[0]; });
+            function boardOrder(bId) {
+                if (bId === 'Laborando') return prefs.order;
+                return prefs.boardOrder[bId] || 'code';
+            }
+            function setBoardOrder(bId, ord) {
+                if (ORDER_KEYS.indexOf(ord) === -1) return;
+                if (bId === 'Laborando') {
+                    prefs.order = ord;
+                    var gs = document.querySelector('select.order-select');
+                    if (gs) gs.value = ord;
+                } else if (ord === 'code') {
+                    delete prefs.boardOrder[bId];
+                } else {
+                    prefs.boardOrder[bId] = ord;
+                }
+                savePrefs();
+                renderBoards();
+            }
+            function orderLabel(ord) {
+                for (var k = 0; k < ORDER_OPTIONS.length; k++) if (ORDER_OPTIONS[k][0] === ord) return ORDER_OPTIONS[k][1];
+                return '';
+            }
+
+            // Menú «Ordenar» de cada pizarra (botón ⇅ del encabezado)
+            function closeOrderMenu() {
+                var m = document.getElementById('orderMenu');
+                if (m) m.remove();
+                document.removeEventListener('pointerdown', orderMenuOutside, true);
+                document.removeEventListener('keydown', orderMenuKey, true);
+            }
+            function orderMenuOutside(e) {
+                var m = document.getElementById('orderMenu');
+                var t = e.target;
+                if (m && !m.contains(t) && !(t && t.closest && t.closest('.board-sort'))) closeOrderMenu();
+            }
+            function orderMenuKey(e) { if (e.key === 'Escape') { e.stopPropagation(); closeOrderMenu(); } }
+            function openOrderMenu(bId, anchor) {
+                var prev = document.getElementById('orderMenu');
+                var same = prev && prev.getAttribute('data-board') === bId;
+                closeOrderMenu();
+                if (same) return;
+                var cur = boardOrder(bId);
+                var m = document.createElement('div');
+                m.id = 'orderMenu';
+                m.className = 'order-menu';
+                m.setAttribute('role', 'menu');
+                m.setAttribute('data-board', bId);
+                m.innerHTML = '<div class="order-menu-title">Ordenar ' + escapeHTML(bId) + ' por</div>' +
+                    ORDER_OPTIONS.map(function (o) {
+                        return '<button type="button" role="menuitemradio" aria-checked="' + (o[0] === cur) + '" data-ord="' + o[0] + '"' +
+                            (o[0] === cur ? ' class="is-on"' : '') + '><span class="om-check">' + (o[0] === cur ? '✓' : '') + '</span>' + escapeHTML(o[1]) + '</button>';
+                    }).join('') +
+                    '<div class="order-menu-sep"></div><button type="button" data-fro-open="1"><span class="om-check">⇅</span>Ordenar frentes…</button>';
+                document.body.appendChild(m);
+                var r = anchor.getBoundingClientRect();
+                var w = m.offsetWidth;
+                m.style.top = (window.scrollY + r.bottom + 4) + 'px';
+                m.style.left = Math.max(8, Math.min(window.scrollX + r.right - w, window.scrollX + document.documentElement.clientWidth - w - 8)) + 'px';
+                m.addEventListener('click', function (e) {
+                    if (e.target.closest('[data-fro-open]')) { closeOrderMenu(); openFrenteOrderModal(bId); return; }
+                    var b = e.target.closest('[data-ord]');
+                    if (!b) return;
+                    closeOrderMenu();
+                    setBoardOrder(bId, b.getAttribute('data-ord'));
+                });
+                document.addEventListener('pointerdown', orderMenuOutside, true);
+                document.addEventListener('keydown', orderMenuKey, true);
+                var on = m.querySelector('.is-on') || m.querySelector('[data-ord]');
+                if (on) on.focus();
+            }
 
             function loadPrefs() {
                 try {
                     var p = JSON.parse(safeGet(STORAGE_KEY_PREFS) || '{}');
-                    prefs.order = (p.order === 'type' || p.order === 'frente' || p.order === 'code')
+                    // prefs.order = orden de Laborando; prefs.boardOrder = orden de cada una de las demás pizarras
+                    prefs.order = ORDER_KEYS.indexOf(p.order) !== -1
                         ? p.order
                         : (p.group ? 'type' : 'code'); // compatibilidad con la opción anterior
+                    prefs.boardOrder = {};
+                    if (p.boardOrder && typeof p.boardOrder === 'object') {
+                        BOARDS.forEach(function (b) {
+                            if (hasOwn(p.boardOrder, b.id) && ORDER_KEYS.indexOf(p.boardOrder[b.id]) !== -1) prefs.boardOrder[b.id] = p.boardOrder[b.id];
+                        });
+                    }
                     prefs.compact = !!p.compact;
                     prefs.maquiaMini = p.maquiaMini === true;   // Maquia contraída de lado
                     prefs.maintTab = p.maintTab === 'notas' ? 'notas' : 'taller';   // pestaña del panel de mantenimiento
@@ -5334,28 +5688,32 @@
                 container.appendChild(spacer);
 
                 container.appendChild(makeOrderSelect());
+                var froBtn = document.createElement('button');
+                froBtn.type = 'button';
+                froBtn.className = 'legend-btn fro-open-btn';
+                froBtn.textContent = '⇅ Orden de frentes';
+                froBtn.title = 'Elegir el orden de los frentes (K1, K2, Fábrica…)';
+                froBtn.addEventListener('click', function () { openFrenteOrderModal('Laborando'); });
+                container.appendChild(froBtn);
                 container.appendChild(makeViewToggle('Vista compacta', 'compact'));
             }
 
             function makeOrderSelect() {
                 var lbl = document.createElement('label');
                 lbl.className = 'view-toggle';
-                lbl.appendChild(document.createTextNode('Ordenar por'));
+                lbl.appendChild(document.createTextNode('Ordenar Laborando por'));
+                lbl.title = 'Solo cambia Laborando. Cada pizarra tiene su propio orden en el botón ⇅ de su encabezado.';
                 var sel = document.createElement('select');
                 sel.className = 'order-select';
-                sel.setAttribute('aria-label', 'Ordenar equipos en las pizarras');
-                [['code', 'Código'], ['type', 'Tipo de vehículo'], ['frente', 'Frente']].forEach(function (o) {
+                sel.setAttribute('aria-label', 'Ordenar los equipos de Laborando');
+                ORDER_OPTIONS.forEach(function (o) {
                     var op = document.createElement('option');
                     op.value = o[0];
                     op.textContent = o[1];
                     sel.appendChild(op);
                 });
                 sel.value = prefs.order;
-                sel.addEventListener('change', function () {
-                    prefs.order = sel.value;
-                    savePrefs();
-                    renderBoards();
-                });
+                sel.addEventListener('change', function () { setBoardOrder('Laborando', sel.value); });
                 lbl.appendChild(sel);
                 return lbl;
             }
@@ -6012,6 +6370,7 @@
                                 '<span class="board-alert alert-dmg" id="dmg-' + did + '" hidden title="Equipos con falla"></span>' +
                                 '<span class="board-alert alert-late" id="late-' + did + '" hidden title="Equipos con demora prolongada"></span>' +
                                 '<span class="board-counter" id="count-' + did + '">0</span>' +
+                                '<button type="button" class="board-sort" data-board="' + escapeHTML(b.id) + '" aria-haspopup="menu" aria-label="Ordenar ' + escapeHTML(b.title) + '" title="Ordenar esta pizarra">⇅</button>' +
                                 '<button type="button" class="board-add" data-board="' + escapeHTML(b.id) + '" aria-label="Agregar equipo a ' + escapeHTML(b.title) + '" title="Agregar equipo aquí">+</button>' +
                                 (b.id === 'Maquia' ? '<button type="button" class="board-hcollapse" aria-pressed="false" aria-label="Contraer Maquia hacia un lado" title="Contraer Maquia hacia un lado (más espacio para Laborando)">⇥</button>' : '') +
                                 '<span class="board-chev" aria-hidden="true">▾</span>' +
@@ -6104,12 +6463,24 @@
                         setMaquiaMini(!prefs.maquiaMini);
                         return;
                     }
+                    var frHead = e.target.closest('.fr-head');
+                    if (frHead) {
+                        e.stopPropagation();
+                        openFrenteOrderModal(frHead.getAttribute('data-fro-board'));
+                        return;
+                    }
+                    var sortBtn = e.target.closest('.board-sort');
+                    if (sortBtn) {
+                        e.stopPropagation();
+                        openOrderMenu(sortBtn.getAttribute('data-board'), sortBtn);
+                        return;
+                    }
                     var head = e.target.closest('.board-header');
                     if (head) {
                         var frameEl = head.closest('.board-frame');
                         var id = frameEl.getAttribute('data-board');
-                        // En la franja angosta, tocar el encabezado vuelve a abrir Maquia
-                        if (frameEl.classList.contains('h-mini')) { setMaquiaMini(false); return; }
+                        // Maquia: el encabezado la contrae hacia un lado (no hacia arriba)
+                        if (id === 'Maquia') { if (!maquiaCabeDeLado()) return; setMaquiaMini(!frameEl.classList.contains('h-mini')); return; }
                         setBoardCollapsed(id, !prefs.collapsed[id]);
                     }
                 });
@@ -6117,7 +6488,7 @@
                     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('board-header')) {
                         e.preventDefault();
                         var frameK = e.target.closest('.board-frame');
-                        if (frameK.classList.contains('h-mini')) { setMaquiaMini(false); return; }
+                        if (frameK.getAttribute('data-board') === 'Maquia') { if (maquiaCabeDeLado()) setMaquiaMini(!frameK.classList.contains('h-mini')); return; }
                         var id = frameK.getAttribute('data-board');
                         setBoardCollapsed(id, !prefs.collapsed[id]);
                     }
@@ -6139,7 +6510,7 @@
                 BOARDS.forEach(function (b) {
                     var frame = document.getElementById('frame-' + boardDomId(b.id));
                     if (!frame) return;
-                    var c = !!prefs.collapsed[b.id] && !withMatches[b.id];
+                    var c = b.id !== 'Maquia' && !!prefs.collapsed[b.id] && !withMatches[b.id];
                     frame.classList.toggle('search-open', !!prefs.collapsed[b.id] && !!withMatches[b.id]);
                     frame.classList.toggle('collapsed', c);
                     frame.querySelector('.board-header').setAttribute('aria-expanded', c ? 'false' : 'true');
@@ -6158,7 +6529,9 @@
                         hb.setAttribute('aria-label', mini ? 'Expandir Maquia' : 'Contraer Maquia hacia un lado');
                         hb.title = mini ? 'Expandir Maquia' : 'Contraer Maquia hacia un lado (más espacio para Laborando)';
                     }
-                    mq.querySelector('.board-header').title = mini ? 'Toca para expandir Maquia' : 'Toca el encabezado para contraer o expandir';
+                    var mqHead = mq.querySelector('.board-header');
+                    mqHead.title = mini ? 'Toca para expandir Maquia' : 'Toca el encabezado para contraer Maquia hacia un lado';
+                    mqHead.setAttribute('aria-expanded', mini ? 'false' : 'true');
                 }
                 // Pestaña visible: la elegida, salvo que una búsqueda encuentre equipos en el taller
                 var tabT = document.getElementById('tabTaller');
@@ -6194,6 +6567,11 @@
                 applyCollapsed();
             }
 
+            // En celular (hasta 760 px) las pizarras van apiladas: Maquia no se contrae de lado
+            function maquiaCabeDeLado() {
+                return !(window.matchMedia && window.matchMedia('(max-width: 760px)').matches);
+            }
+
             function setMaquiaMini(on) {
                 prefs.maquiaMini = !!on;
                 savePrefs();
@@ -6202,7 +6580,7 @@
 
             function setAllBoardsCollapsed(collapsed) {
                 prefs.collapsed = {};
-                if (collapsed) BOARDS.forEach(function (b) { prefs.collapsed[b.id] = true; });
+                if (collapsed) BOARDS.forEach(function (b) { if (b.id !== 'Maquia') prefs.collapsed[b.id] = true; });
                 savePrefs();
                 applyCollapsed();
             }
@@ -6277,9 +6655,22 @@
                     var surface = document.getElementById('surface-' + did);
                     var counterEl = document.getElementById('count-' + did);
 
+                    var ordB = boardOrder(bId);
                     var visibleItems = filtered
                         .filter(function (e) { return e.board === bId; })
                         .sort(function (a, b) { return String(a.code).localeCompare(String(b.code)); });
+                    if (ordB === 'code-desc') visibleItems.reverse();
+                    if (ordB === 'oldest' || ordB === 'newest') {
+                        var sentido = ordB === 'oldest' ? 1 : -1;
+                        visibleItems.sort(function (a, b) {
+                            return sentido * ((Date.parse(a.boardSince || a.updatedAt) || 0) - (Date.parse(b.boardSince || b.updatedAt) || 0));
+                        });
+                    }
+                    var sortBtnB = document.querySelector('.board-sort[data-board="' + bId + '"]');
+                    if (sortBtnB) {
+                        sortBtnB.classList.toggle('is-custom', ordB !== 'code');
+                        sortBtnB.title = 'Ordenar esta pizarra · ahora: ' + orderLabel(ordB);
+                    }
 
                     var totalInBoard = state.equipment.filter(function (e) { return e.board === bId; }).length;
 
@@ -6306,9 +6697,9 @@
                                 '<strong>' + (hasFilters ? 'Sin coincidencias' : 'Pizarra vacía') + '</strong>' +
                                 '<span>' + (hasFilters ? 'Prueba con otra búsqueda o limpia los filtros' : (IS_TOUCH ? 'Toca un equipo y elige «Mover a»' : 'Arrastra aquí un código o toca un equipo')) + '</span>' +
                             '</div>';
-                    } else if (prefs.order === 'type' || prefs.order === 'frente') {
+                    } else if (ordB === 'type' || ordB === 'frente') {
                         // Agrupado por tipo de vehículo (orden de la leyenda) o por frente (orden de la lista de frentes)
-                        var byFrente = prefs.order === 'frente';
+                        var byFrente = ordB === 'frente';
                         var groups = Object.create(null);
                         var order = byFrente ? FRENTES.slice() : Object.keys(VEHICLE_TYPES);
                         for (var g = 0; g < visibleItems.length; g++) {
@@ -6325,11 +6716,21 @@
                             var tColor = byFrente ? '' : 'color:' + getTypeConfig(order[o]).softText + ';';
                             var wrap = document.createElement('div');
                             wrap.className = 'type-group';
-                            wrap.innerHTML =
-                                '<div class="type-group-label" style="' + tColor + '">' +
-                                    (byFrente ? '' : typeIconSvg(order[o])) +
-                                    escapeHTML(order[o]) + ' · ' + list.length +
-                                '</div>';
+                            if (byFrente) {
+                                wrap.setAttribute('data-frente', order[o]);
+                                wrap.innerHTML =
+                                    '<button type="button" class="type-group-label fr-head" data-fro-board="' + escapeHTML(bId) + '" title="Toca para ordenar los frentes">' +
+                                        '<span class="fr-head-name">' + escapeHTML(order[o]) + '</span>' +
+                                        '<span class="fr-head-count">' + list.length + ' equipo' + (list.length === 1 ? '' : 's') + '</span>' +
+                                        '<span class="fr-head-sort" aria-hidden="true">⇅ ordenar</span>' +
+                                    '</button>';
+                            } else {
+                                wrap.innerHTML =
+                                    '<div class="type-group-label" style="' + tColor + '">' +
+                                        typeIconSvg(order[o]) +
+                                        escapeHTML(order[o]) + ' · ' + list.length +
+                                    '</div>';
+                            }
                             var gGrid = document.createElement('div');
                             gGrid.className = 'magnets-grid';
                             for (var q = 0; q < list.length; q++) gGrid.appendChild(createCodeMagnet(list[q]));
@@ -11040,6 +11441,7 @@
 
                 // Gestión de frentes
                 document.getElementById('btnOpenFrentes').addEventListener('click', openFrentesModal);
+                setupFrenteOrderModal();
                 var frenteLinks = document.querySelectorAll('.js-open-frentes');
                 for (var fl = 0; fl < frenteLinks.length; fl++) frenteLinks[fl].addEventListener('click', openFrentesModal);
                 document.getElementById('btnCloseFrentes').addEventListener('click', closeFrentesModal);
@@ -11285,6 +11687,7 @@
                         closeBulkModal();
                         closeTypesModal();
                         closeFrentesModal();
+                        closeFrenteOrderModal();
                         closePickModal();
                         closeBitacora();
                         if (isModalOpen('repairModal')) cancelRepairModal();
